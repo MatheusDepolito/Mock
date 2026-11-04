@@ -6,13 +6,17 @@ import { describe, expect, it } from 'vitest';
 import {
   escapesLibrary,
   extractSpecifiers,
+  clientNeedReason,
   findBlockedUtilities,
   findHardcodedColors,
+  findMissingUseClient,
   findTokenMarkers,
   findViolations,
   forbiddenDependencies,
+  hasUseClientDirective,
   isForbiddenPackage,
   isTailwindConfigFile,
+  isUseClientCandidate,
   referencesAppsDirectory,
 } from './rules.mjs';
 
@@ -462,6 +466,153 @@ describe('real scan: design tokens are owned by libs/ui only', () => {
       }
     }
     expect(found).toEqual([]);
+  });
+});
+
+describe("'use client' (D23, pure rule)", () => {
+  const FILE = 'src/molecules/Thing/Thing.tsx';
+
+  it.each([
+    [
+      "import { useState } from 'react';\nexport const a = useState(0);",
+      'useState',
+    ],
+    [
+      "import { useEffect } from 'react';\nuseEffect(() => undefined);",
+      'useEffect',
+    ],
+    ["import { useRef } from 'react';\nconst r = useRef(null);", 'useRef'],
+    [
+      "import { useSyncExternalStore } from 'react';\nuseSyncExternalStore(a, b);",
+      'useSyncExternalStore',
+    ],
+    [
+      "import { createContext } from 'react';\nexport const C = createContext(1);",
+      'createContext',
+    ],
+    [
+      "import { createContext } from 'react';\nexport const C = createContext<Value>(inert);",
+      'createContext',
+    ],
+    [
+      "import { useDrawer } from '../internal/drawer-context';\nconst { a } = useDrawer();",
+      'useDrawer',
+    ],
+    [
+      "import { Dialog } from '@headlessui/react';\nexport const D = Dialog;",
+      '@headlessui/react',
+    ],
+    [
+      "import { Tab } from '@headlessui/react/sub';\nexport const T = Tab;",
+      '@headlessui/react',
+    ],
+  ])('flags a module without the directive: %j', (source, reason) => {
+    expect(findMissingUseClient(source, FILE)).toEqual({
+      rule: 'missing-use-client',
+      detail: expect.stringContaining(reason),
+    });
+  });
+
+  it.each([
+    ["'use client';\n\nimport { useState } from 'react';\nuseState(0);"],
+    ['"use client";\nimport { useState } from "react";\nuseState(0);'],
+    ["'use client'\nimport { useState } from 'react';\nuseState(0);"],
+    [
+      "// header comment\n/* more */\n'use client';\nimport { useState } from 'react';\nuseState(0);",
+    ],
+  ])('accepts a module that starts with the directive: %j', (source) => {
+    expect(hasUseClientDirective(source)).toBe(true);
+    expect(findMissingUseClient(source, FILE)).toBeNull();
+  });
+
+  it.each([
+    ["import { Button } from '../Button';\nexport const A = () => null;"],
+    ["export const cx = (...p) => p.join(' ');"],
+    ["import { useId } from 'react';\nexport function F() { return useId(); }"],
+    ['// useState( in a comment is not a call\nexport const a = 1;'],
+    ['export function useThing() { return 1; }'],
+  ])('does not require the directive of a pure module: %j', (source) => {
+    expect(clientNeedReason(source)).toBeNull();
+    expect(findMissingUseClient(source, FILE)).toBeNull();
+  });
+
+  it.each([
+    ["import { useState } from 'react';\n'use client';\nuseState(0);"],
+    ["import a from 'a';\n'use client';\nexport const b = 1;"],
+    ["const x = 1;\n'use client';\nexport const y = x;"],
+    ['export const s = "\'use client\'";'],
+  ])(
+    'does not accept a misplaced directive (not the first statement): %j',
+    (source) => {
+      expect(hasUseClientDirective(source)).toBe(false);
+    },
+  );
+
+  it('reports a module whose directive comes second', () => {
+    const source =
+      "import { useState } from 'react';\n'use client';\nexport const a = useState(0);";
+    expect(findMissingUseClient(source, FILE)).not.toBeNull();
+  });
+
+  it('only checks non-spec, non-story .ts/.tsx files of src', () => {
+    const source = "import { useState } from 'react';\nuseState(0);";
+    expect(isUseClientCandidate('src/atoms/A/A.tsx')).toBe(true);
+    expect(isUseClientCandidate('src/internal/x.ts')).toBe(true);
+    for (const path of [
+      'src/atoms/A/A.spec.tsx',
+      'src/atoms/A/A.stories.tsx',
+      'src/types.d.ts',
+      'architecture/rules.mjs',
+      'src/styles/tokens.css',
+    ]) {
+      expect(isUseClientCandidate(path), path).toBe(false);
+      expect(findMissingUseClient(source, path), path).toBeNull();
+    }
+  });
+});
+
+describe("real scan: 'use client' in libs/ui/src", () => {
+  const candidates = listFiles(join(LIB_ROOT, 'src'))
+    .map((file) => ({ file, path: posix(relative(LIB_ROOT, file)) }))
+    .filter(({ path }) => isUseClientCandidate(path))
+    .map(({ file, path }) => ({ path, source: readFileSync(file, 'utf8') }));
+
+  it('scans a non-empty set of modules', () => {
+    expect(candidates.length).toBeGreaterThan(30);
+  });
+
+  it('every module that needs the client starts with the directive', () => {
+    const missing = candidates
+      .map(({ source, path }) => findMissingUseClient(source, path))
+      .filter((violation) => violation !== null);
+    expect(missing).toEqual([]);
+  });
+
+  it('the pure modules and the barrel do not carry the directive', () => {
+    const extra = candidates
+      .filter(({ source }) => clientNeedReason(source) === null)
+      .filter(({ source }) => hasUseClientDirective(source))
+      .map(({ path }) => path);
+    expect(extra).toEqual([]);
+    const barrel = candidates.find(({ path }) => path === 'src/index.ts');
+    expect(barrel).toBeDefined();
+    expect(hasUseClientDirective(barrel?.source ?? '')).toBe(false);
+  });
+
+  it('knows the modules that must be client modules (no silent drift)', () => {
+    const client = candidates
+      .filter(({ source }) => clientNeedReason(source) !== null)
+      .map(({ path }) => path)
+      .sort();
+    expect(client).toEqual([
+      'src/internal/drawer-context.ts',
+      'src/internal/use-media-query.ts',
+      'src/molecules/Dialog/Dialog.tsx',
+      'src/molecules/Tabs/Tabs.tsx',
+      'src/organisms/SideNav/SideNav.tsx',
+      'src/templates/AppShell/AppShell.tsx',
+      'src/templates/AppShell/AppShellDrawer.tsx',
+    ]);
   });
 });
 

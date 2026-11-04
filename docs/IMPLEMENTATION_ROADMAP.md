@@ -52,7 +52,7 @@ seção, abaixo.
 | [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma) | `Completed`   | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
-| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `In Progress` | 6.0 a 6.8 (inclui 6.5a, 6.5b e 6.6.1) `Completed`; 6.9 `Pending`; ADR 010 `Proposed`.                                                          |
+| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `In Progress` | 6.0 a 6.8 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; 6.9 `Pending`; ADR 010 `Proposed`.                                                   |
 | 7 — App Next.js e áreas por persona                                           | `Pending`     | —                                                                                                                                              |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
@@ -1794,8 +1794,8 @@ estritamente separados; `contract:check` começa com `cache: false`. O
 branch), 6.1 (spike), 6.2 (scaffold), 6.3 (tokens e pipeline) e 6.4
 (guardas), 6.5a (convenções e átomos simples), 6.5b (`TextInput` e
 moléculas), 6.6 (organismos e templates), 6.6.1 (correção da gaveta) e 6.7
-(Storybook) e 6.8 (validação integrada) estão `Completed`; a subtarefa 6.9
-está `Pending`. Cada
+(Storybook), 6.8 (validação integrada) e 6.8.1 (diretiva `'use client'`)
+estão `Completed`; a subtarefa 6.9 está `Pending`. Cada
 subtarefa exige autorização explícita e individual, e nenhuma delas
 autoriza commit, branch ou push. O registro das decisões está na
 [ADR 010](adr/010-ui-foundation.md) (`Proposed`; complementa a
@@ -2088,13 +2088,7 @@ dist/apps/worker/src/main.js`, job `20` publicado do host e processado
   e não afetam nenhuma classe do contrato nem componente (nenhum usa
   `blur`); cuidado: `animate-spin`, `max-w-md` e `font-medium` dependem de
   namespaces padrão (`--animate-*`, `--container-*`, `--font-weight-*`),
-  que **não** podem ser fechados sem substituí-los. (c) **Server
-  Components**: um Server Component que importe o barril `@mockp/ui`
-  falha no `next build` (`createContext` em `internal/drawer-context.ts`,
-  via `SideNav`; as demais peças com hooks também exigem fronteira de
-  cliente); o consumo por componente cliente funciona; a Fase 7 precisa de
-  `"use client"` no consumidor ou a lib de diretivas/exports separados
-  (decisão e mudança de código fora desta subtarefa). (d) Avisos e
+  que **não** podem ser fechados sem substituí-los. (c) Avisos e
   observações: diretiva `"use client"` do Headless UI no build do Vite;
   avisos de chunk > 500 kB no Storybook (`iframe` 1,15 MB, `axe` 660 kB);
   variância do `yarn validate` (38,9 a 47,5 s); 8 avisos `YN0002`
@@ -2102,6 +2096,44 @@ dist/apps/worker/src/main.js`, job `20` publicado do host e processado
   e `@tailwindcss/vite` 4.3.4, Storybook (3 pacotes) 10.6.5,
   `@tabler/icons-react` 3.50.0, Vite 8.3.5, `axe-core` 4.14.0, Vitest
   5.1.0 e TypeScript 7.0.2 (majors, fora da D16).
+- **6.8.1 — Diretiva `'use client'` em `libs/ui` (D23)**: `Completed`.
+  Corrige o achado da 6.8 (Server Component importando o barril falhava
+  no `next build`). **D23**: os módulos interativos carregam
+  `'use client'` como primeira instrução; os componentes puros e o barril,
+  não. Critério em função pura (`findMissingUseClient` em `rules.mjs`,
+  única alteração autorizada ali): importa `@headlessui/react`, chama
+  `createContext` ou um hook (do React ou interno), exceto `useId`; a
+  chamada de hooks internos foi acrescentada ao critério porque o
+  `SideNav` chama `useDrawer()`. Dos 43 módulos candidatos de `src`, 7
+  receberam a diretiva (`internal/drawer-context`,
+  `internal/use-media-query`, `Dialog`, `Tabs`, `SideNav`, `AppShell` e
+  `AppShellDrawer`); 36 não (barril, componentes puros, `FormField` só com
+  `useId`). Nenhuma mudança de API, props, classes ou comportamento. Testes
+  novos (`ui:test`: 504 → 532): positivos e negativos do critério
+  (`useState`, `useEffect`, `createContext` com e sem genérico, hook
+  interno, Headless UI, diretiva em segunda linha ou depois de import,
+  módulo puro, `useId` sozinho) e varredura real (módulos que precisam
+  têm a diretiva; puros e barril não têm; conjunto exato dos 7);
+  controle negativo: sem a diretiva em `Dialog.tsx` a varredura real
+  falha. Consumo em fixtures fora do repositório (Next 16.4.2): Server
+  Component importando o barril com componentes puros, página com
+  `FormField` (render prop), `EmptyState` com ícone, `Tabs` e `SideNav` só
+  com dados e `AppShell` sem sidebar, e página cliente com todos os 17
+  componentes — `next build` passa com Turbopack (7,8 s) e `--webpack`
+  (18,3 s), HTML pré-renderizado com os componentes, CSS de 16.943 B e
+  16.777 B, SHA-256 igual em duas compilações; sem a diretiva em
+  `SideNav.tsx` ou `AppShell.tsx` o build falha (nos demais módulos a
+  diretiva é defensiva). **Limites confirmados** (7 cenários): função
+  passada de um Server Component a um módulo de cliente falha —
+  `renderLink` e `items[].icon` do `SideNav`, `onClose` do `Dialog`,
+  `onChange` do `Tabs`, `header` do `AppShell` com sidebar — e
+  manipuladores de evento em `Button` e `AppHeader`; continuam
+  funcionando props só de dados, elementos como props, a render prop do
+  `FormField` e o ícone passado a `EmptyState`. Vite 8.2.2: `tsc`, SSR dos
+  17 componentes e build passam, CSS idêntico ao da 6.8 (16.994 B,
+  `d5917923…`), com 7 avisos novos e inofensivos de diretiva; o build do
+  Storybook (57 stories) não os emite. Sem pacote novo; `yarn.lock` e
+  `package.json` inalterados.
 - **6.9 — Limpeza e fechamento**: `Pending`. Roadmap `Completed`, ADR
   010 `Accepted`, `TARGET_ARCHITECTURE.md` seções 5 e 13; README e
   AGENTS só com a linha de status.
@@ -2168,6 +2200,7 @@ dist/apps/worker/src/main.js`, job `20` publicado do host e processado
 | D20 | `tsconfig.json` da raiz                  | alterar; manter                                                                                       | Manter, salvo necessidade demonstrada                                                                                                                                                                                                                                                    | Já é um risco registrado com gatilho                                                                                                                          | Aprovada                                                                                                                       |
 | D21 | Registro das decisões                    | ADR; só roadmap                                                                                       | ADR 010 `Proposed` na 6.0 e `Accepted` no fechamento                                                                                                                                                                                                                                     | Mais um documento, decisões duráveis rastreáveis                                                                                                              | Aprovada                                                                                                                       |
 | D22 | Teste automático de acessibilidade       | só o addon a11y do Storybook; `jest-axe` nos testes de componente; só papéis da Testing Library       | `jest-axe` 11.0.0 (`toHaveNoViolations` nos testes de componente), com tipos declarados localmente porque `@types/jest-axe` arrasta `@types/jest` e conflita com `vitest/globals`; o contraste fica no `tokens.spec.ts`, porque o jsdom não calcula layout                               | Violações de papel, nome e rótulo falham o `yarn validate`; o contraste não é verificado pelo axe                                                             | Aprovada                                                                                                                       |
+| D23 | Server Components e `libs/ui`            | diretiva `'use client'` nos módulos interativos; diretiva no barril; exports separados por entrada    | Módulos interativos de `libs/ui` carregam `'use client'`; componentes puros e o barril, não                                                                                                                                                                                              | Server Components do Next importam o barril e usam os componentes puros; props de função só passam de um Client Component; guarda permanente em `rules.mjs`   | Aprovada                                                                                                                       |
 
 **Conjunto mínimo de componentes (D9)**:
 

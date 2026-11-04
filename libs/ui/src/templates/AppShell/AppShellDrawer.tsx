@@ -1,3 +1,5 @@
+'use client';
+
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { IconX } from '@tabler/icons-react';
 import type { ReactNode } from 'react';

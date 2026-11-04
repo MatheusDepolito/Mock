@@ -83,6 +83,7 @@ encontrados no spike; os **definitivos foram aprovados na 6.2** (seção
 | D20 | `tsconfig.json` da raiz                  | alterar; manter                                                                                       | Manter, salvo necessidade demonstrada                                                                                                                                                                                                                                                    | Já é um risco registrado com gatilho                                                                                                                          | Aprovada                                                                                                                       |
 | D21 | Registro das decisões                    | ADR; só roadmap                                                                                       | ADR 010 `Proposed` na 6.0 e `Accepted` no fechamento                                                                                                                                                                                                                                     | Mais um documento, decisões duráveis rastreáveis                                                                                                              | Aprovada                                                                                                                       |
 | D22 | Teste automático de acessibilidade       | só o addon a11y do Storybook; `jest-axe` nos testes de componente; só papéis da Testing Library       | `jest-axe` 11.0.0 (`toHaveNoViolations` nos testes de componente), com tipos declarados localmente porque `@types/jest-axe` arrasta `@types/jest` e conflita com `vitest/globals`; o contraste fica no `tokens.spec.ts`, porque o jsdom não calcula layout                               | Violações de papel, nome e rótulo falham o `yarn validate`; o contraste não é verificado pelo axe                                                             | Aprovada                                                                                                                       |
+| D23 | Server Components e `libs/ui`            | diretiva `'use client'` nos módulos interativos; diretiva no barril; exports separados por entrada    | Módulos interativos de `libs/ui` carregam `'use client'`; componentes puros e o barril, não                                                                                                                                                                                              | Server Components do Next importam o barril e usam os componentes puros; props de função só passam de um Client Component; guarda permanente em `rules.mjs`   | Aprovada                                                                                                                       |
 
 ### Conjunto mínimo de componentes (D9)
 
@@ -354,6 +355,50 @@ em 18 títulos, 67 arquivos, ~7,8 MB) é idêntica entre execuções, exceto o c
 `generatedAt` de `project.json`. O `yarn validate` sem cache passou de ~38,6 s
 (média de 2 execuções) para ~43,5 s (mediana de 5 execuções, de 38,9 a 46,7 s), cerca de **+13%**; com cache
 quente, de 14,2 s para 15,2 s.
+
+### Server Components (6.8.1, D23)
+
+A 6.8 mostrou que um Server Component do Next que importasse o barril
+`@mockp/ui` falhava no `next build` (`createContext` e hooks em módulos
+sem fronteira de cliente). **D23:** os módulos interativos de `libs/ui`
+carregam `'use client'` como **primeira instrução**; os componentes puros
+e o barril (`src/index.ts`) **não**.
+
+- **Critério** (função pura `findMissingUseClient` em `rules.mjs`, com
+  teste permanente e varredura real de `src`): precisa da diretiva todo
+  módulo `.ts`/`.tsx` de `src` que não seja spec nem story e que (a)
+  importe `@headlessui/react`, (b) chame `createContext` ou um hook
+  (os do React e também os internos, como `useDrawer`), **exceto `useId`**,
+  que funciona no servidor. A chamada de hooks internos entrou no critério
+  porque `SideNav` chama `useDrawer()` e, sem a diretiva, o Next falha com
+  "Attempted to call useDrawer() from the server".
+- **Módulos com a diretiva (7 de 43 candidatos):** `internal/drawer-context`
+  e `internal/use-media-query` (contexto e hook de `matchMedia`),
+  `Dialog` e `Tabs` (Headless UI), `SideNav` (chama `useDrawer`),
+  `AppShell` (`useState`, `useRef`, `useMediaQuery`) e `AppShellDrawer`
+  (Headless UI). Os outros 36, incluindo o barril e `FormField`
+  (só `useId`), ficam sem a diretiva.
+- **Efeito empírico** (fixtures fora do repositório, Next 16.4.2):
+  Server Components importando o barril passam no `next build`
+  (Turbopack e webpack); removendo a diretiva de `SideNav.tsx` ou de
+  `AppShell.tsx` o build volta a falhar, o que prova a causa. Nos demais
+  módulos a remoção não quebra os grafos testados (os importadores já são
+  de cliente ou usam componentes que o Headless UI já marca), então a
+  diretiva ali é **defensiva**, mantida pelo critério.
+- **Limite das props de função:** um Server Component não pode passar
+  função a um módulo de cliente. Confirmado: `renderLink` e
+  `items[].icon` do `SideNav`, `onClose` do `Dialog`, `onChange` do `Tabs`
+  e a render prop `header` do `AppShell` com `sidebar` falham ("Functions
+  cannot be passed directly to Client Components"); `onClick` em `Button`
+  e `onMenuClick` em `AppHeader` também falham ("Event handlers cannot be
+  passed to Client Component props"), pois o componente os põe num
+  elemento do DOM. Continuam funcionando: props só de dados, elementos
+  como props, a render prop do `FormField` (roda no servidor) e o ícone
+  passado a `EmptyState` ou `Icon`.
+- **Avisos:** o build do Vite emite um aviso do Rollup/rolldown
+  (`MODULE_LEVEL_DIRECTIVE`) para cada módulo com a diretiva (7); é
+  inofensivo, e o CSS e o JS ficam idênticos aos da 6.8. O build do
+  Storybook não emite o aviso.
 
 **Interpretação do critério de aceite.** O critério da Fase 6 ("sem
 nenhum ajuste retroativo necessário em `libs/ui` motivado pelo

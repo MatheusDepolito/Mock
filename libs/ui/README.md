@@ -15,6 +15,32 @@ Headless UI and Tabler Icons, documented in Storybook.
 
 Decisions: [ADR 010](../../docs/adr/010-ui-foundation.md).
 
+## Consuming in Server Components
+
+The package barrel (`@mockp/ui`) has **no** `'use client'` directive, so a Next Server
+Component can import it and render the pure components (`Button`, `Badge`,
+`Container`, `Alert`, `EmptyState`, `FormPageLayout`, `Label`, `FieldError`, `Icon`,
+`Spinner`, `TextInput`, `FormField`, `AppHeader`, and `AppShell` without a sidebar).
+Only the modules that use hooks, context or Headless UI carry `'use client'`
+(`Dialog`, `Tabs`, `SideNav`, `AppShell` and the internal `drawer-context` and
+`use-media-query`); a test checks this rule over `src`. `useId` works on the server, so
+`FormField` is not a client module.
+
+A Server Component **cannot pass a function** to a client module, which rules out these
+props from a server file (use a Client Component of your own for them):
+
+- `renderLink` of `SideNav`, and `items[].icon` (an icon component is a function);
+- `onClose` of `Dialog` and `onChange` of `Tabs`;
+- the `header` render prop of `AppShell` when it has a `sidebar`;
+- event handlers (`onClick`, `onMenuClick`) on `Button`, `AppHeader` and other
+  components that put them on a DOM element.
+
+What keeps working from a server file: data-only props (`SideNav` `items` without
+icons, `Tabs` `tabs`), elements as props (`AppShell` `sidebar`, `header` when there is no
+sidebar), the `FormField` render prop (it runs on the server) and an icon passed to
+`EmptyState` or `Icon`. In the Vite builds Rollup warns that it may not preserve the
+`'use client'` directive of these modules; the warning is harmless.
+
 ## Storybook
 
 Storybook 10 (`@storybook/react-vite`, with the accessibility addon) documents every

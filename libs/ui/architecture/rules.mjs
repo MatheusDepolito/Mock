@@ -306,3 +306,69 @@ export function restrictedImportsOptions(depth) {
 export function srcGlobForDepth(depth) {
   return `src/${'*/'.repeat(depth - 1)}*.{ts,tsx}`;
 }
+
+// ---------------------------------------------------------------------------
+// 'use client' (D23). The package is consumed as source and its barrel is
+// imported by Server Components, so every module that needs the client must
+// say so; the barrel and the pure components must not.
+// ---------------------------------------------------------------------------
+
+const STORY_FILE = /\.stories\.(?:ts|tsx)$/;
+const HEADLESS_UI = '@headlessui/react';
+
+/** `useId` works on the server, so it is the only hook that does not count. */
+const HOOK_CALL = /(?<![\w.])(?<!\bfunction\s+)use(?!Id\b)[A-Z]\w*\s*\(/;
+const CREATE_CONTEXT_CALL = /\bcreateContext\s*(?:<[^()]*>)?\s*\(/;
+
+/**
+ * True when the source starts with the `'use client'` directive. It must be
+ * the first statement (comments may precede it); after an import it is just a
+ * string expression and React ignores it.
+ */
+export function hasUseClientDirective(source) {
+  const code = stripComments(source).trimStart();
+  return /^(['"])use client\1\s*(?:;|\r?\n|$)/.test(code);
+}
+
+/**
+ * Why a module needs the client, or `null` when it does not: it imports Headless
+ * UI, defines a context, or calls a hook (React's or an internal one) other
+ * than `useId`.
+ */
+export function clientNeedReason(source) {
+  const code = stripComments(source);
+  if (
+    extractSpecifiers(source).some(
+      (specifier) =>
+        specifier === HEADLESS_UI || specifier.startsWith(`${HEADLESS_UI}/`),
+    )
+  ) {
+    return 'imports @headlessui/react';
+  }
+  if (CREATE_CONTEXT_CALL.test(code)) return 'calls createContext';
+  const hook = HOOK_CALL.exec(code);
+  if (hook) return `calls ${hook[0].replace(/\s*\($/, '')}`;
+  return null;
+}
+
+/** Modules of `libs/ui/src` that are subject to the `'use client'` rule. */
+export function isUseClientCandidate(filePath) {
+  return (
+    filePath.startsWith('src/') &&
+    isSourceFile(filePath) &&
+    !filePath.endsWith('.d.ts') &&
+    !isSpecFile(filePath) &&
+    !STORY_FILE.test(filePath)
+  );
+}
+
+/**
+ * A violation when a candidate module needs the client but does not start
+ * with the directive; `null` otherwise. `filePath` is relative to `libs/ui`.
+ */
+export function findMissingUseClient(source, filePath) {
+  if (!isUseClientCandidate(filePath)) return null;
+  const reason = clientNeedReason(source);
+  if (reason === null || hasUseClientDirective(source)) return null;
+  return { rule: 'missing-use-client', detail: `${filePath}: ${reason}` };
+}
