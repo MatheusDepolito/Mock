@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 Esta ADR é aberta pela subtarefa 6.0 da Fase 6
 ([docs/IMPLEMENTATION_ROADMAP.md](../IMPLEMENTATION_ROADMAP.md)). Ela

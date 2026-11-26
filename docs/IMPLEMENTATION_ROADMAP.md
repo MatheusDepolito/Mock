@@ -38,29 +38,29 @@ Regras de controle:
 
 ## Fase corrente
 
-**Fase 6 — Tailwind, `libs/ui` e Storybook**: `In Progress` (exatamente
-uma fase `In Progress`). As Fases 0 a 5 estão `Completed` e as Fases 7 a
-9 `Pending`. Esta seção é a **fonte única do status** das fases e
+**Fase 6 — Tailwind, `libs/ui` e Storybook**: `Completed`. As Fases 0 a 6
+estão `Completed` e as Fases 7 a 9 `Pending`; não há fase `In Progress`.
+Esta seção é a **fonte única do status** das fases e
 subtarefas; `AGENTS.md` e `README.md` apenas apontam para cá. O detalhamento de cada fase está na sua própria
 seção, abaixo.
 
-| Fase                                                                          | Status        | Resumo                                                                                                                                         |
-| ----------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [0 — Fundação e revisão documental](#fase-0--fundação-e-revisão-documental)   | `Completed`   | Revisão documental aprovada pelo responsável.                                                                                                  |
-| [1 — Yarn 4 e Nx](#fase-1--yarn-4-e-nx-bootstrap-do-monorepo)                 | `Completed`   | Workspace Yarn 4 + Nx.                                                                                                                         |
-| [2 — API NestJS](#fase-2--api-nestjs-skeleton-da-api)                         | `Completed`   | Skeleton de `apps/api` e `libs/config`.                                                                                                        |
-| [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma) | `Completed`   | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
-| [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
-| [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
-| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `In Progress` | 6.0 a 6.8 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; 6.9 `Pending`; ADR 010 `Proposed`.                                                   |
-| 7 — App Next.js e áreas por persona                                           | `Pending`     | —                                                                                                                                              |
-| 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
-| 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
+| Fase                                                                          | Status      | Resumo                                                                                                                                         |
+| ----------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [0 — Fundação e revisão documental](#fase-0--fundação-e-revisão-documental)   | `Completed` | Revisão documental aprovada pelo responsável.                                                                                                  |
+| [1 — Yarn 4 e Nx](#fase-1--yarn-4-e-nx-bootstrap-do-monorepo)                 | `Completed` | Workspace Yarn 4 + Nx.                                                                                                                         |
+| [2 — API NestJS](#fase-2--api-nestjs-skeleton-da-api)                         | `Completed` | Skeleton de `apps/api` e `libs/config`.                                                                                                        |
+| [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma) | `Completed` | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
+| [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed` | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
+| [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed` | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
+| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed` | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
+| 7 — App Next.js e áreas por persona                                           | `Pending`   | —                                                                                                                                              |
+| 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`   | —                                                                                                                                              |
+| 9 — Validação integrada do skeleton                                           | `Pending`   | —                                                                                                                                              |
 
 Nenhuma fase futura pode ser iniciada sem autorização explícita: as Fases
-7 a 9 permanecem `Pending`. Cada subtarefa da Fase 6 ainda `Pending`
-exige autorização explícita e individual; nenhuma subtarefa autoriza, por
-si só, commit, branch ou push.
+7 a 9 permanecem `Pending`. A Fase 6 está encerrada; qualquer nova
+alteração relacionada exige autorização explícita e individual, e nenhuma
+subtarefa autoriza, por si só, commit, branch ou push.
 
 ## Riscos residuais e gatilhos
 
@@ -88,6 +88,8 @@ exige autorização explícita.
 | O Storybook no `validate:nx` (D13 da ADR 010) aumentou a duração do `yarn validate`. Medido na 6.7: sem cache, de ~38,6 s (2 execuções) para ~43,5 s (mediana de 5, de 38,9 a 46,7 s), cerca de +13%; com cache quente, de 14,2 s para 15,2 s; `storybook:build` a frio ~9,6 s (mediana de 3), ~50 ms em acerto de cache e ~5,2 s após alterar uma story; 57 stories e ~7,8 MB. A D13 não foi alterada: reavaliar se o custo incomodar. | Fase 6, D13 e 6.7                       | Duração do `yarn validate` incomodar o fluxo, ou introdução de CI.                                                  |
 | `libs/ui` é consumida como fonte TS/TSX (D6 da ADR 010), o que exige configuração no consumidor (`transpilePackages` explícito e `@source` ou `styles.css` do Tailwind).                                                                                                                                                                                                                                                                | Fase 6, D6 e 6.1                        | Fase 7, ao configurar o `apps/web` (`transpilePackages`).                                                           |
 | `libs/ui` é ESM com imports relativos sem extensão (D6b da ADR 010): só roda em bundlers (Vite, Storybook, Next), não no Node nativo.                                                                                                                                                                                                                                                                                                   | Fase 6, D6b e 6.1                       | Qualquer script Node que precise importar `libs/ui`.                                                                |
+| O token `border` permanece adequado para divisores decorativos, mas não para limites de controle; a correção de contraste do `Button secondary` fica pendente e não bloqueia o fechamento da Fase 6.                                                                                                                                                                                                                                    | Fase 6, 6.8 e 6.9                       | Autorização separada para revisar o contrato de contraste com o Figma ou corrigir o componente.                     |
+| `blur-*` e `backdrop-blur-*` continuam gerados pelos namespaces padrão do Tailwind; a revisão é pendência não bloqueante, sem alteração de namespaces, resets ou configuração nesta fase.                                                                                                                                                                                                                                               | Fase 6, 6.8 e 6.9                       | Autorização explícita para revisar os namespaces/reset do Tailwind.                                                 |
 
 ---
 
@@ -1790,15 +1792,15 @@ estritamente separados; `contract:check` começa com `cache: false`. O
 
 ## Fase 6 — Tailwind, libs/ui e Storybook
 
-**Status**: In Progress. As subtarefas 6.0 (abertura documental e
+**Status**: Completed. As subtarefas 6.0 (abertura documental e
 branch), 6.1 (spike), 6.2 (scaffold), 6.3 (tokens e pipeline) e 6.4
 (guardas), 6.5a (convenções e átomos simples), 6.5b (`TextInput` e
 moléculas), 6.6 (organismos e templates), 6.6.1 (correção da gaveta) e 6.7
-(Storybook), 6.8 (validação integrada) e 6.8.1 (diretiva `'use client'`)
-estão `Completed`; a subtarefa 6.9 está `Pending`. Cada
-subtarefa exige autorização explícita e individual, e nenhuma delas
+(Storybook), 6.8 (validação integrada), 6.8.1 (diretiva `'use client'`) e
+6.9 (limpeza e fechamento documental) estão `Completed`. Cada
+subtarefa exigiu autorização explícita e individual, e nenhuma delas
 autoriza commit, branch ou push. O registro das decisões está na
-[ADR 010](adr/010-ui-foundation.md) (`Proposed`; complementa a
+[ADR 010](adr/010-ui-foundation.md) (`Accepted`; complementa a
 [ADR 003](adr/003-frontend-organization.md) sem alterá-la).
 
 **Objetivo**: estabelecer `libs/ui` como design system isolado e
@@ -2134,9 +2136,19 @@ dist/apps/worker/src/main.js`, job `20` publicado do host e processado
   `d5917923…`), com 7 avisos novos e inofensivos de diretiva; o build do
   Storybook (57 stories) não os emite. Sem pacote novo; `yarn.lock` e
   `package.json` inalterados.
-- **6.9 — Limpeza e fechamento**: `Pending`. Roadmap `Completed`, ADR
-  010 `Accepted`, `TARGET_ARCHITECTURE.md` seções 5 e 13; README e
-  AGENTS só com a linha de status.
+- **6.9 — Limpeza e fechamento**: `Completed`. Fechamento estritamente
+  documental: a existência de `libs/ui`, os tokens e o CSS exportados, as
+  guardas de isolamento, as fronteiras de cliente e o build do Storybook
+  foram registrados no estado factual da arquitetura; a ADR 010 passou a
+  `Accepted`; o README e o `AGENTS.md` foram sincronizados; as Fases 7, 8
+  e 9 permanecem `Pending`. O contraste do `Button secondary` permanece
+  pendente para autorização separada e não bloqueia este fechamento. A
+  revisão de `blur-*` e `backdrop-blur-*` permanece pendência não
+  bloqueante, sem alterar namespaces, resets ou configuração do Tailwind.
+  Provas finais: revisão do diff dos cinco arquivos autorizados,
+  `git diff --check`, `yarn validate` com as dependências existentes e
+  confirmação de que código, lockfile, contratos e artefatos gerados não
+  mudaram.
 
 **Entregáveis**:
 

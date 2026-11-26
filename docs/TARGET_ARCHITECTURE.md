@@ -293,14 +293,17 @@ Um único app Next.js contém quatro áreas, roteadas por segmento:
 Detalhamento e consequências em
 [ADR 003](adr/003-frontend-organization.md).
 
-> **Estado de implementação (Fase 6, `In Progress`)**: nada desta seção
-> foi implementado ainda — a Fase 6 foi aberta apenas documentalmente
-> (subtarefa 6.0) e `libs/ui` não existe. Os detalhes de implementação
-> que esta seção não fixa (formato dos tokens, integração do Tailwind e
-> do Storybook, conjunto mínimo de componentes, divisão de templates,
-> guardas de isolamento) estão em
-> [ADR 010](adr/010-ui-foundation.md) (`Proposed`). Nenhuma decisão
-> desta seção é alterada por essa nota.
+> **Estado de implementação (Fase 6, `Completed`)**: `libs/ui` está
+> implementada como workspace ESM isolado, antes de `apps/web`. Ela
+> exporta os tokens e o CSS do Tailwind, componentes-base e templates
+> genéricos; as guardas de isolamento ESLint + teste permanente estão
+> ativas; as fronteiras de cliente (`'use client'`) dos módulos
+> interativos estão registradas e verificadas; e o build do Storybook faz
+> parte do fluxo de validação. A Fase 6 foi encerrada com a ADR 010
+> (`Accepted`). A correção de contraste do `Button secondary` e a revisão
+> de `blur-*`/`backdrop-blur-*` permanecem pendências documentais, sem
+> alterar esta arquitetura ou bloquear o fechamento. `apps/web` continua
+> pendente da Fase 7.
 
 ## 6. Contrato frontend/backend
 
@@ -749,6 +752,7 @@ targets Nx:
 - `test:integration`
 - `contract:check` (somente leitura; parte do `yarn validate`)
 - `build`
+- `ui:storybook:build` (build do Storybook de `libs/ui`, com cache)
 
 `contract:generate` existe como target Nx, mas é uma **execução manual
 explícita**: escreve o `openapi.json` e os tipos gerados versionados, e
@@ -756,7 +760,8 @@ explícita**: escreve o `openapi.json` e os tipos gerados versionados, e
 
 ### Comando `yarn validate` e proteção local via Husky
 
-`yarn validate` é o comando raiz que agrega essas validações: roda
+`yarn validate` é o comando raiz que agrega essas validações, incluindo o
+build cacheável do Storybook de `libs/ui`: roda
 `format:check`, o lint do workspace (incluindo arquivos de configuração
 na raiz, que não pertencem a nenhum projeto Nx) e, via `validate:nx`,
 os targets cacheáveis do Nx (`lint`, `typecheck`, `test` e `build` de

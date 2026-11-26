@@ -4,7 +4,7 @@ Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
 **Estado**: a **Fase 6 — Tailwind, `libs/ui` e Storybook** está
-`In Progress`; as Fases 0 a 5 estão `Completed` e as Fases 7 a 9
+`Completed`; as Fases 0 a 6 estão `Completed` e as Fases 7 a 9
 `Pending`. O status detalhado, por fase e subtarefa, e os riscos
 residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
@@ -29,9 +29,9 @@ ela é a fonte de verdade do projeto.
 
 ## Estado atual
 
-- **Fase corrente**: Fase 6 — Tailwind, `libs/ui` e Storybook —
-  `In Progress` (ADR 010 `Proposed`). Fases 0 a 5 `Completed`; Fases 7
-  a 9 `Pending`. A fonte única do status é o
+- **Última fase concluída**: Fase 6 — Tailwind, `libs/ui` e Storybook —
+  `Completed` (ADR 010 `Accepted`). Fases 0 a 6 `Completed`; Fases 7 a 9
+  `Pending`; não há fase corrente `In Progress`. A fonte única do status é o
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
   residuais aceitos, com seus gatilhos, estão em
   [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).
@@ -42,9 +42,11 @@ ela é a fonte de verdade do projeto.
   `openapi-fetch` a partir do contrato OpenAPI versionado, com
   `contract:check` no `yarn validate`); infraestrutura local via Docker
   Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API e do worker.
-- **O que ainda não existe**: `apps/web`, Next.js, `libs/ui`,
-  autenticação, domínio de negócio exposto por HTTP e os adapters de
-  Stripe e Mapbox (fases posteriores).
+- **O que já existe**: `libs/ui`, com tokens e CSS exportados, componentes
+  base, guardas arquiteturais, fronteiras de cliente e Storybook validado.
+- **O que ainda não existe**: `apps/web`, Next.js, autenticação, domínio
+  de negócio exposto por HTTP e os adapters de Stripe e Mapbox (fases
+  posteriores).
 - Segue [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md),
   que define o status de cada fase (`Pending`, `In Progress`,
   `Completed`, `Blocked`).

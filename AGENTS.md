@@ -128,10 +128,10 @@ Fases concluídas (`Completed`), com o detalhamento no roadmap:
 - **Fase 5 — OpenAPI e api-client**: `Completed`; ADR 009 `Accepted`
   ([roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-5--openapi-e-api-client)).
 
-Fase ativa:
+Última fase concluída:
 
-- **Fase 6 — Tailwind, `libs/ui` e Storybook**: `In Progress` — fase
-  corrente; o estado das subtarefas está no
+- **Fase 6 — Tailwind, `libs/ui` e Storybook**: `Completed` — última
+  fase concluída; o estado das subtarefas está no
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-6--tailwind-libsui-e-storybook)
   e as decisões na [ADR 010](docs/adr/010-ui-foundation.md). Cada
   subtarefa exige autorização explícita e individual. Regras desta
