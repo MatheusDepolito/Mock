@@ -38,29 +38,29 @@ Regras de controle:
 
 ## Fase corrente
 
-**Fase 6 — Tailwind, `libs/ui` e Storybook**: `Completed`. As Fases 0 a 6
-estão `Completed` e as Fases 7 a 9 `Pending`; não há fase `In Progress`.
-Esta seção é a **fonte única do status** das fases e
+**Fase 7 — App Next.js e áreas por persona**: `In Progress`. As Fases 0 a 6
+estão `Completed`, a Fase 7 está `In Progress` e as Fases 8 e 9 estão
+`Pending`. Esta seção é a **fonte única do status** das fases e
 subtarefas; `AGENTS.md` e `README.md` apenas apontam para cá. O detalhamento de cada fase está na sua própria
 seção, abaixo.
 
-| Fase                                                                          | Status      | Resumo                                                                                                                                         |
-| ----------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [0 — Fundação e revisão documental](#fase-0--fundação-e-revisão-documental)   | `Completed` | Revisão documental aprovada pelo responsável.                                                                                                  |
-| [1 — Yarn 4 e Nx](#fase-1--yarn-4-e-nx-bootstrap-do-monorepo)                 | `Completed` | Workspace Yarn 4 + Nx.                                                                                                                         |
-| [2 — API NestJS](#fase-2--api-nestjs-skeleton-da-api)                         | `Completed` | Skeleton de `apps/api` e `libs/config`.                                                                                                        |
-| [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma) | `Completed` | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
-| [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed` | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
-| [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed` | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
-| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed` | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `Pending`   | —                                                                                                                                              |
-| 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`   | —                                                                                                                                              |
-| 9 — Validação integrada do skeleton                                           | `Pending`   | —                                                                                                                                              |
+| Fase                                                                          | Status        | Resumo                                                                                                                                         |
+| ----------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [0 — Fundação e revisão documental](#fase-0--fundação-e-revisão-documental)   | `Completed`   | Revisão documental aprovada pelo responsável.                                                                                                  |
+| [1 — Yarn 4 e Nx](#fase-1--yarn-4-e-nx-bootstrap-do-monorepo)                 | `Completed`   | Workspace Yarn 4 + Nx.                                                                                                                         |
+| [2 — API NestJS](#fase-2--api-nestjs-skeleton-da-api)                         | `Completed`   | Skeleton de `apps/api` e `libs/config`.                                                                                                        |
+| [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma) | `Completed`   | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
+| [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
+| [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
+| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | Abertura documental concluída na subtarefa 7.0; as subtarefas técnicas posteriores permanecem `Pending`.                                       |
+| 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
+| 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
 Nenhuma fase futura pode ser iniciada sem autorização explícita: as Fases
-7 a 9 permanecem `Pending`. A Fase 6 está encerrada; qualquer nova
-alteração relacionada exige autorização explícita e individual, e nenhuma
-subtarefa autoriza, por si só, commit, branch ou push.
+8 e 9 permanecem `Pending`. A Fase 6 está encerrada e a Fase 7 só pode
+avançar conforme autorização explícita e individual para cada subtarefa;
+nenhuma subtarefa autoriza, por si só, commit, branch ou push.
 
 ## Riscos residuais e gatilhos
 
@@ -2241,11 +2241,24 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: Pending
+**Status**: In Progress — subtarefa 7.0 concluída; as subtarefas técnicas
+posteriores permanecem `Pending`, ainda serão planejadas e autorizadas
+individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
 as quatro áreas de persona como layouts vazios.
+
+**Subtarefas**:
+
+- **7.0 — Abertura documental e preparação da branch**: `Completed`.
+  Abertura sincronizada no roadmap, no README e no `AGENTS.md`; a branch
+  `feat/phase-7-web` foi criada anteriormente, de forma autorizada, no
+  HEAD `88f825ebcb0e2912b5a8f27b97147feb47ecd0ca`. Esta subtarefa não
+  autorizou nem iniciou scaffold, `apps/web`, código, dependências,
+  configuração, Docker, ADRs, staging ou commit. Todas as subtarefas
+  técnicas posteriores da Fase 7 permanecem `Pending`, ainda serão
+  planejadas e exigem autorização explícita e individual.
 
 **Entregáveis**:
 

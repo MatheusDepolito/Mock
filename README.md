@@ -3,9 +3,11 @@
 Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
-**Estado**: a **Fase 6 — Tailwind, `libs/ui` e Storybook** está
-`Completed`; as Fases 0 a 6 estão `Completed` e as Fases 7 a 9
-`Pending`. O status detalhado, por fase e subtarefa, e os riscos
+**Estado**: a **Fase 7 — App Next.js e áreas por persona** está
+`In Progress`; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
+`Pending`. A Fase 6 continua sendo a última fase concluída. A subtarefa
+7.0 é somente a abertura documental, sem implementação de `apps/web`.
+O status detalhado, por fase e subtarefa, e os riscos
 residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
 qualquer novo scaffold ou implementação, leia a documentação abaixo —
@@ -29,9 +31,10 @@ ela é a fonte de verdade do projeto.
 
 ## Estado atual
 
-- **Última fase concluída**: Fase 6 — Tailwind, `libs/ui` e Storybook —
-  `Completed` (ADR 010 `Accepted`). Fases 0 a 6 `Completed`; Fases 7 a 9
-  `Pending`; não há fase corrente `In Progress`. A fonte única do status é o
+- **Fase corrente**: Fase 7 — App Next.js e áreas por persona —
+  `In Progress`. **Última fase concluída**: Fase 6 — Tailwind, `libs/ui` e
+  Storybook — `Completed` (ADR 010 `Accepted`). Fases 0 a 6 `Completed`;
+  Fases 8 e 9 `Pending`. A fonte única do status é o
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
   residuais aceitos, com seus gatilhos, estão em
   [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).
