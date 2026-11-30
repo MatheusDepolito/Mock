@@ -62,6 +62,10 @@ Nenhuma fase futura pode ser iniciada sem autorização explícita: as Fases
 com autorização explícita; nenhuma subtarefa autoriza, por si só, commit,
 branch ou push.
 
+Fora das fases, a
+[entrega transversal de CI no GitHub Actions](#entrega-transversal--ci-no-github-actions)
+está `In Progress`; ela não é uma fase e não altera a tabela acima.
+
 ## Riscos residuais e gatilhos
 
 Registro único dos riscos residuais aceitos. Cada linha aponta para o
@@ -2637,3 +2641,63 @@ desses três containers no profile `full`.
 
 - Todos os itens acima verificados e registrados como concluídos antes
   de qualquer fase de implementação de jornadas de negócio ser iniciada.
+
+---
+
+## Entrega transversal — CI no GitHub Actions
+
+**Status**: `In Progress`
+
+Esta entrega **não é uma fase**: não conta na regra de uma única fase
+`In Progress` e não muda o escopo, a numeração nem o status das Fases 8
+e 9. O plano foi aprovado pelo responsável pelo projeto em 2026-11-30, e
+as decisões estão na
+[ADR 012](adr/012-continuous-integration.md) (`Proposed`).
+
+**Objetivo**: rodar `yarn validate` num pipeline independente do hook
+local, como exige a seção 13 de
+[docs/TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md), e proteger a
+`main` com esse check.
+
+**Subtarefas**:
+
+- **CI.0 — Abertura documental**: `Completed`. **Escopo**: ADR 012
+  (`Proposed`) e esta seção, sem workflow, código, configuração ou
+  mudança no GitHub. **Pronto quando**: os dois documentos estão
+  commitados, com links válidos e `yarn validate` verde.
+- **CI.1 — Workflow, push e pull request**: `Completed`. **Escopo**:
+  `.github/workflows/ci.yml` conforme a ADR 012, reconferindo os SHAs das
+  actions; push da branch e abertura do pull request. **Pronto quando**: o
+  check `validate` está verde no runner. **Resultado**: a ADR 012 foi
+  aprovada pelo responsável em 2026-11-30 e segue `Proposed` até a CI.3.
+  Workflow criado no commit `10ee85c`, com os SHAs das duas actions
+  reconferidos; além de `HUSKY=0`, o job define
+  `NX_DEFAULT_OUTPUT_STYLE: static`, apenas para os logs mostrarem a saída
+  das tarefas, e o comando continua exatamente `yarn validate`. No
+  [pull request 2](https://github.com/MatheusDepolito/Mock/pull/2), o
+  check `validate` ficou verde na
+  [execução 46526042599](https://github.com/MatheusDepolito/Mock/actions/runs/46526042599),
+  em `ubuntu-24.04`, com Node 24.18.0 e Yarn 4.12.0, token somente com
+  leitura, sem `.env`, nenhum acerto de cache no `run-many` principal do
+  Nx, as mesmas contagens de testes por projeto da execução local e a
+  árvore limpa ao final. É o primeiro `yarn validate` completo registrado
+  em Linux. **Durações**: job em 2 min 9 s; passo `yarn validate` em 68 s
+  (`yarn install --immutable` em 48 s).
+- **CI.2 — Ruleset e prova negativa**: `Pending`. **Pré-condição**: PR da
+  CI.1 mesclado pelo responsável e execução de push na `main` verde.
+  **Escopo**: ruleset da `main` conforme a ADR 012 (D11), criado pelo
+  responsável ou com autorização explícita, depois da primeira execução do
+  check; um pull request com erro proposital. **Pronto quando**: esse pull
+  request aparece bloqueado para merge e é depois fechado sem merge.
+- **CI.3 — Medição e fechamento**: `Pending`. **Escopo**: medir as
+  durações; revisar os riscos residuais de `host.docker.internal`,
+  `contract:check` e Storybook; atualizar README.md, AGENTS.md e a nota da
+  seção 13 de TARGET_ARCHITECTURE.md; aceitar a ADR 012. **Pronto
+  quando**: as durações estão registradas, os três riscos revistos, os
+  documentos sincronizados e a ADR 012 `Accepted`.
+
+**Regras**:
+
+- cada subtarefa exige autorização explícita e individual; nenhuma
+  autoriza a seguinte;
+- a CI.1 só começa após aprovação explícita da ADR 012.
