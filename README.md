@@ -4,16 +4,9 @@ Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
 **Estado**: a **Fase 7 — App Next.js e áreas por persona** está
-`In Progress`; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
-`Pending`. A Fase 6 continua sendo a última fase concluída. As subtarefas
-7.0 a 7.10.1 concluíram a abertura, o planejamento, o spike isolado de
-compatibilidade, a fundação mínima de `apps/web`, o gate de consumo de
-`libs/api-client`, a configuração client-safe, a fundação visual do web, a
-página de readiness da API, as áreas vazias por persona, os smoke tests de
-navegador, a imagem Docker do web e a instalação focada nas imagens da API e
-do worker.
-O status detalhado, por fase e subtarefa, e os riscos
-residuais estão no
+`Completed`; as Fases 0 a 7 estão `Completed`, as Fases 8 e 9 `Pending`, e
+não há fase `In Progress`. O status detalhado, por fase e subtarefa, e os
+riscos residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
 qualquer novo scaffold ou implementação, leia a documentação abaixo —
 ela é a fonte de verdade do projeto.
@@ -36,10 +29,9 @@ ela é a fonte de verdade do projeto.
 
 ## Estado atual
 
-- **Fase corrente**: Fase 7 — App Next.js e áreas por persona —
-  `In Progress`. **Última fase concluída**: Fase 6 — Tailwind, `libs/ui` e
-  Storybook — `Completed` (ADR 010 `Accepted`). Fases 0 a 6 `Completed`;
-  Fases 8 e 9 `Pending`. A fonte única do status é o
+- **Última fase concluída**: Fase 7 — App Next.js e áreas por persona —
+  `Completed` (ADR 011 `Accepted`). Fases 0 a 7 `Completed`; Fases 8 e 9
+  `Pending`; nenhuma fase `In Progress`. A fonte única do status é o
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
   residuais aceitos, com seus gatilhos, estão em
   [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).
@@ -79,6 +71,43 @@ executa `yarn validate` automaticamente antes de cada commit local —
 isso é uma proteção de desenvolvimento, não substitui CI. Em ambientes
 sem Git (ex.: imagens Docker), desabilite a instalação/execução dos
 hooks com `HUSKY=0` (ex.: `HUSKY=0 yarn install`).
+
+## Como rodar o web
+
+1. Defina `WEB_API_BASE_URL` no `.env` (veja `.env.example`; o valor local é
+   `http://localhost:3333`). Não há valor padrão: a variável é lida em tempo
+   de execução, enviada ao navegador (nunca coloque um segredo nela) e não é
+   exigida pelo build.
+2. Com PostgreSQL e Redis no ar (`docker compose up -d`) e o banco migrado,
+   construa e inicie a API:
+
+   ```sh
+   yarn nx run api:build
+   node dist/apps/api/src/main.js
+   ```
+
+3. Em outro terminal, inicie o web em `http://localhost:3000`:
+
+   ```sh
+   yarn nx serve web
+   ```
+
+Smoke tests de navegador (fora do `yarn validate`). Pré-requisito, uma vez:
+
+```sh
+yarn workspace web playwright install chromium
+```
+
+- `yarn nx run web:e2e` — offline: faz o build, sobe o standalone na porta
+  3100 e simula a API.
+- `yarn nx run web:e2e:api` — exige a API na 3333 e o web na 3000 já no ar.
+
+Imagem do web:
+
+```sh
+docker build -f apps/web/Dockerfile -t mockp-web .
+docker run --rm -p 3000:3000 -e WEB_API_BASE_URL=http://localhost:3333 mockp-web
+```
 
 ## Stack (planejada)
 

@@ -128,28 +128,37 @@ Fases concluídas (`Completed`), com o detalhamento no roadmap:
 - **Fase 5 — OpenAPI e api-client**: `Completed`; ADR 009 `Accepted`
   ([roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-5--openapi-e-api-client)).
 
-Fase corrente:
+- **Fase 6 — Tailwind, `libs/ui` e Storybook**: `Completed`; ADR 010
+  `Accepted`
+  ([roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-6--tailwind-libsui-e-storybook)).
+- **Fase 7 — App Next.js e áreas por persona**: `Completed`; ADR 011
+  `Accepted`
+  ([roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-7--app-nextjs-e-áreas-por-persona)).
 
-- **Fase 7 — App Next.js e áreas por persona**: `In Progress` — o estado
-  das subtarefas está no roadmap.
+Fase corrente: nenhuma fase está `In Progress`.
 
 Última fase concluída:
 
-- **Fase 6 — Tailwind, `libs/ui` e Storybook**: `Completed` — última
-  fase concluída; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
-  permanecem `Pending`; o estado das subtarefas está no
-  [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-6--tailwind-libsui-e-storybook)
-  e as decisões na [ADR 010](docs/adr/010-ui-foundation.md). Cada
-  subtarefa exige autorização explícita e individual. Regras desta
-  fase:
-  - Os tokens de design são propriedade de `libs/ui`; nunca os defina
-    em `libs/config` nem em `apps/web`.
-  - `libs/ui` não importa API, Auth.js, TanStack Query, configuração
-    server-only, `next/*` nem tipos de domínio.
-  - As regras permanentes do contrato OpenAPI (abaixo) e a regra de
-    peers (sem override, sem `--legacy-peer-deps`, sem troca de
-    ferramenta, sem rebaixar o TypeScript; em qualquer incompatibilidade,
-    parar e reportar) continuam valendo.
+- **Fase 7 — App Next.js e áreas por persona**: `Completed` — as Fases 0 a
+  7 estão `Completed` e as Fases 8 e 9 permanecem `Pending`; o estado das
+  subtarefas está no
+  [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-7--app-nextjs-e-áreas-por-persona)
+  e as decisões na [ADR 011](docs/adr/011-web-foundation.md).
+
+Regras permanentes de `libs/ui` e do web
+([ADR 010](docs/adr/010-ui-foundation.md),
+[ADR 011](docs/adr/011-web-foundation.md)):
+
+- Os tokens de design são propriedade de `libs/ui`; nunca os defina em
+  `libs/config` nem em `apps/web`.
+- `libs/ui` não importa API, Auth.js, TanStack Query, configuração
+  server-only, `next/*` nem tipos de domínio.
+- `apps/web` consome `libs/config` somente por `@mockp/config/client`, lê o
+  ambiente apenas em `server/public-config.ts` (e `next.config.mjs`), não usa
+  `NEXT_PUBLIC_*` e acessa a API somente por `@mockp/api-client`.
+- A regra de peers (sem override, sem `--legacy-peer-deps`, sem troca de
+  ferramenta, sem rebaixar o TypeScript; em qualquer incompatibilidade, parar
+  e reportar) continua valendo.
 
 Regras permanentes do contrato OpenAPI
 ([ADR 009](docs/adr/009-openapi-contract-and-api-client.md)):
@@ -168,12 +177,11 @@ Os riscos residuais aceitos e seus gatilhos estão em
 
 Limites de escopo:
 
-- A Fase 7 está `In Progress`; as subtarefas 7.0 a 7.10.1 estão
-  concluídas, e a subtarefa 7.11 permanece `Pending` e exige
-  autorização explícita e individual. Não amplie `apps/web`, não crie
-  outras `libs/*` de produto, autenticação, domínio de negócio ou qualquer
-  outra peça técnica da Fase 7 sem essa autorização. As Fases 8 e 9 permanecem `Pending` e
-  nenhuma fase futura pode ser antecipada sem autorização explícita.
+- Não há fase `In Progress`. As Fases 8 e 9 permanecem `Pending`, e cada
+  uma, assim como cada subtarefa, exige autorização explícita e individual.
+  Não crie adapters ou integrações de Stripe ou Mapbox, dependências, outras
+  `libs/*` de produto, autenticação, domínio de negócio ou qualquer outra
+  peça da Fase 8 ou posterior sem essa autorização.
 - Não crie commits, branches, remotes ou publique nada, a menos que a
   tarefa autorize explicitamente essa ação.
 

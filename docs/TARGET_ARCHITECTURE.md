@@ -302,8 +302,15 @@ Detalhamento e consequências em
 > parte do fluxo de validação. A Fase 6 foi encerrada com a ADR 010
 > (`Accepted`). A correção de contraste do `Button secondary` e a revisão
 > de `blur-*`/`backdrop-blur-*` permanecem pendências documentais, sem
-> alterar esta arquitetura ou bloquear o fechamento. `apps/web` continua
-> pendente da Fase 7.
+> alterar esta arquitetura ou bloquear o fechamento.
+>
+> **Estado de implementação (Fase 7, `Completed`)**: `apps/web` é um app
+> Next.js com App Router e saída standalone. Consome o CSS e os componentes
+> de `libs/ui` e a API somente por `libs/api-client`, com TanStack Query; a
+> landing mostra o readiness da API, e as quatro áreas são layouts vazios,
+> sem autenticação. `serve` usa webpack e `build` usa Turbopack
+> ([ADR 011](adr/011-web-foundation.md)). Formulários (React Hook Form e
+> Zod), features de negócio e o padrão visual definitivo ainda não existem.
 
 ## 6. Contrato frontend/backend
 
@@ -401,11 +408,11 @@ constantes técnicas (ex.: nomes de filas, timeouts). **`libs/config` não
 contém design tokens** — cor, tipografia, espaçamento, radius, sombras e
 breakpoints são propriedade de `libs/ui` (ver seção 5).
 
-> **Estado de implementação**: `libs/config` foi criada na Fase 2
-> contendo somente o entrypoint server-only (`@mockp/config/server`),
-> consumido por `apps/api`, com validação de ambiente via Zod (ver
-> [ADR 005](adr/005-api-runtime.md)). O entrypoint client-safe é criado
-> somente na Fase 7, quando `apps/web` existir.
+> **Estado de implementação**: `libs/config` expõe
+> `@mockp/config/server` (Fase 2, ver [ADR 005](adr/005-api-runtime.md)),
+> `@mockp/config/worker` (Fase 4) e `@mockp/config/client` (Fase 7). O web
+> consome somente o entrypoint client-safe e lê `WEB_API_BASE_URL` no
+> servidor, em tempo de execução ([ADR 011](adr/011-web-foundation.md)).
 
 `libs/config` expõe **entrypoints separados**, para impedir que
 configuração sensível seja importada, mesmo por engano, pelo código do
@@ -715,12 +722,13 @@ adição exige revisão desta seção (e da ADR 007) antes da implementação.
 > validado com build real, consumo real de `system.ping` no container
 > e `SIGTERM` real em Linux) já existem, criados e validados conforme
 > a política acima — cada um na fase em que sua aplicação foi
-> construída. Somente `apps/web` ainda não tem Dockerfile próprio,
-> pendente da Fase 7 (ver
-> [docs/IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md)). A decisão
-> em si — Dockerfile por aplicação, criado e validado isoladamente na
-> fase em que a aplicação nasce, com a execução conjunta reservada para
-> a Fase 9 — permanece inalterada.
+> construída. [apps/web/Dockerfile](../apps/web/Dockerfile) (Fase 7) também
+> existe, com runtime só da saída standalone, validado com o app iniciando
+> pela imagem; desde a subtarefa 7.10.1, as imagens da API e do worker
+> instalam somente dependências de produção do respectivo serviço. A decisão
+> em si — Dockerfile por aplicação, criado e validado isoladamente na fase em
+> que a aplicação nasce, com a execução conjunta reservada para a Fase 9 —
+> permanece inalterada.
 
 ## 13. Estratégia de testes
 
@@ -758,6 +766,12 @@ targets Nx:
 explícita**: escreve o `openapi.json` e os tipos gerados versionados, e
 **não** faz parte de `yarn validate`, do hook nem de pipeline.
 
+> **Estado de implementação (web)**: os testes de componentes e as guardas
+> de `apps/web` rodam no `yarn validate`, assim como o `web:build`. O
+> Playwright fica fora dele: `web:e2e` (offline, sobre o standalone, exige o
+> Chromium instalado) e `web:e2e:api` (contra a API e o web já no ar) são
+> execuções explícitas.
+
 ### Comando `yarn validate` e proteção local via Husky
 
 `yarn validate` é o comando raiz que agrega essas validações, incluindo o
@@ -765,7 +779,8 @@ build cacheável do Storybook de `libs/ui`: roda
 `format:check`, o lint do workspace (incluindo arquivos de configuração
 na raiz, que não pertencem a nenhum projeto Nx) e, via `validate:nx`,
 os targets cacheáveis do Nx (`lint`, `typecheck`, `test` e `build` de
-todos os projetos, mais `api:test:integration`) e os `contract:check`
+todos os projetos, mais `api:test:integration` e
+`worker:test:integration`) e os `contract:check`
 (`api` e `api-client`, somente leitura, sem cache) — ver
 `package.json` para os scripts exatos.
 

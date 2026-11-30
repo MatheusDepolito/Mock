@@ -2,14 +2,15 @@
 
 ## Status
 
-Proposed (aberta na subtarefa 7.1)
+Accepted (aberta como `Proposed` na subtarefa 7.1; aceita no fechamento da
+Fase 7, subtarefa 7.11)
 
 Esta ADR complementa as ADRs [003](003-frontend-organization.md),
 [005](005-api-runtime.md), [009](009-openapi-contract-and-api-client.md) e
 [010](010-ui-foundation.md), sem alterá-las. As decisões condicionais desta
 ADR só podem ser resolvidas com as provas do spike 7.2 e autorização
-individual das subtarefas posteriores. A ADR passa a `Accepted` somente no
-fechamento da Fase 7, na subtarefa 7.11.
+individual das subtarefas posteriores. Os resultados finais e os desvios em
+relação ao plano estão em "Resultado final da Fase 7".
 
 ## Contexto
 
@@ -245,6 +246,43 @@ limitação operacional do harness, não um requisito do app.
   definição de tokens em `apps/web`, GraphQL e dependências de domínio em
   `libs/ui`.
 
+## Resultado final da Fase 7
+
+Validação integrada da subtarefa 7.11, sobre o commit `5ef390a`, sem
+alteração de código:
+
+- `yarn validate` sem cache do Nx: exit 0 em 55,8 s, com a árvore limpa ao
+  final; testes unitários: API 220, `libs/ui` 532, web 96, `libs/config` 74,
+  `libs/api-client` 26, worker 15 e `libs/queue` 2; integração da API sem
+  infraestrutura: 95 em 17 arquivos;
+- `yarn validate:infra`: exit 0 em 43,3 s (API 55 testes em 13 arquivos;
+  worker 2 em 2);
+- `web:e2e`: 11/11; `web:e2e:api`: 1/1 contra o `serve` e 1/1 contra a imagem;
+- imagem `mockp-web:7.11-test` (383.132.126 B, construída com cache): `/` e as
+  quatro áreas com `200`, usuário `node`;
+- auditoria por busca sem achados de import server-only, `process.env` fora do
+  módulo autorizado, `NEXT_PUBLIC_`, token fora de `libs/ui`, segredo
+  versionado, GraphQL, autenticação, `fetch` direto ou DTO manual; em
+  `libs/ui`, a fase mudou apenas o timeout de um teste;
+- `openapi.json` e `schema.d.ts` inalterados desde o início da fase.
+
+Desvios em relação ao spike e ao plano:
+
+- **Bundlers.** `serve` usa `next dev --webpack`, e o `build` usa Turbopack,
+  que não lê em desenvolvimento as fontes ESM das libs `commonjs`. Os dois
+  podem divergir.
+- **`NODE_ENV` no build.** O target `build` fixa `production`: o `.env` da
+  raiz define `development`, e com esse valor o prerender falhava.
+- **Dependência de `typecheck`.** `web:build` depende de `typecheck`, porque o
+  `next build` exige as declarações das libs referenciadas.
+- **`next typegen`.** O `typecheck` o executa antes do `tsc`, e o tsconfig
+  exclui `.next/dev`, para que saídas antigas do `next dev` não o reprovem.
+- **`agentRules: false`.** O `next dev` não gera `apps/web/AGENTS.md`.
+- **Execução.** `serve` e `start` fixam a porta 3000; o `next start` avisa que
+  não é o modo suportado com `output: 'standalone'` (o modo suportado é o
+  `server.js`, usado na imagem e no `web:e2e`). O contêiner encerra com código
+  `143` no `docker stop`.
+
 ## Condições de parada
 
 Parar e reportar opções, sem workaround, se ocorrer qualquer um destes casos:
@@ -287,7 +325,8 @@ simultâneos no mesmo worktree.
 - a Fase 7 terá mais checkpoints documentais e de compatibilidade antes da UI
   visível;
 - acompanhar o grafo completo continuará aumentando as imagens da API e do
-  worker até uma refatoração de infraestrutura separada;
+  worker até uma refatoração de infraestrutura separada (feita na 7.10.1,
+  com instalação focada);
 - testes de navegador e builds Docker acrescentam custo, por isso não entram
   implicitamente no hook sem medição.
 
