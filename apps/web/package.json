@@ -18,6 +18,19 @@
           }
         }
       },
+      "serve": {
+        "options": {
+          "command": "next dev --port 3000"
+        }
+      },
+      "start": {
+        "options": {
+          "command": "next start --port 3000",
+          "env": {
+            "NODE_ENV": "production"
+          }
+        }
+      },
       "typecheck": {
         "executor": "nx:run-commands",
         "options": {
@@ -42,6 +55,7 @@
     }
   },
   "dependencies": {
+    "@fontsource/inter": "5.3.0",
     "@mockp/api-client": "workspace:*",
     "@mockp/config": "workspace:*",
     "@mockp/ui": "workspace:*",

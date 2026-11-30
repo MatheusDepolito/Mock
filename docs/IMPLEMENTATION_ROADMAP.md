@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.5 `Completed`; configuração client-safe criada; 7.6 a 7.11 e 7.10.1 permanecem `Pending`.                                              |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.6 `Completed`; fundação visual do web criada; 7.7 a 7.11 e 7.10.1 permanecem `Pending`.                                                |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2240,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.5 concluídas; as subtarefas
-7.6 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.6 concluídas; as subtarefas
+7.7 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2346,12 +2346,27 @@ as quatro áreas de persona como layouts vazios.
   sem a variável, respondeu `500` com `ClientConfigError`; um marcador
   secreto em `DATABASE_URL` não apareceu no HTML nem em `.next/static`.
   Nenhuma página versionada consome o módulo.
-- **7.6 — Fundação visual do web**: `Pending`. Configurar Tailwind via
+- **7.6 — Fundação visual do web**: `Completed`. Configurar Tailwind via
   PostCSS, consumir `@mockp/ui/styles.css`, declarar
   `transpilePackages: ['@mockp/ui']`, carregar a fonte no consumidor e
   criar metadata/layout raiz mínimos. Provar build com Server Components,
   ausência de tokens definidos em `apps/web` e nenhuma mudança em
   `libs/ui`.
+  **Resultado**: Tailwind via `@tailwindcss/postcss`, `transpilePackages`
+  para `@mockp/ui`, `styles.css` da lib no layout raiz, Inter local por
+  `@fontsource/inter` 5.3.0 (pesos 400, 500, 600 e 700; sem peers) e
+  landing em Server Component com `Container`. Uma guarda em
+  `apps/web/architecture` proíbe `tailwind.config.*` e definições de token
+  no web (testes do web de 48 para 64). `serve` e `start` fixam a porta
+  3000, mesmo com `PORT=3333` no `.env` da raiz; `start` fixa
+  `NODE_ENV=production`. **Prova** em cópia limpa: `web:typecheck` antes de
+  qualquer build (sem declaração extra para CSS) e `web:build`; o CSS
+  gerado contém `--color-primary`, classes de `libs/ui` e do web, 28
+  `@font-face` Inter servidos de `.next/static`, nenhuma classe da paleta
+  padrão e nenhuma URL do Google Fonts. `serve` e `start` responderam `200`
+  em 3000. **Observações**: `next start` avisa que não é o modo suportado
+  com `output: 'standalone'` (respondeu mesmo assim); `next dev` gera
+  `apps/web/AGENTS.md`, que não foi versionado.
 - **7.7 — Integração técnica de health**: `Pending`. Criar o provider do
   TanStack Query, a factory do cliente com configuração client-safe, a
   feature `health` e uma página fina que consulta

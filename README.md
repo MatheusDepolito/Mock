@@ -6,9 +6,9 @@ corretoras.
 **Estado**: a **Fase 7 — App Next.js e áreas por persona** está
 `In Progress`; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
 `Pending`. A Fase 6 continua sendo a última fase concluída. As subtarefas
-7.0 a 7.5 concluíram a abertura, o planejamento, o spike isolado de
+7.0 a 7.6 concluíram a abertura, o planejamento, o spike isolado de
 compatibilidade, a fundação mínima de `apps/web`, o gate de consumo de
-`libs/api-client` e a configuração client-safe.
+`libs/api-client`, a configuração client-safe e a fundação visual do web.
 O status detalhado, por fase e subtarefa, e os riscos
 residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
@@ -48,10 +48,11 @@ ela é a fonte de verdade do projeto.
   `contract:check` no `yarn validate`); infraestrutura local via Docker
   Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API e do worker;
   `apps/web`, fundação mínima em Next.js (App Router, build standalone), com
-  `@mockp/config/client` e a leitura server-side de `WEB_API_BASE_URL`.
+  `@mockp/config/client`, a leitura server-side de `WEB_API_BASE_URL`, os
+  estilos de `libs/ui` via Tailwind e a fonte Inter local (porta 3000).
 - **O que já existe**: `libs/ui`, com tokens e CSS exportados, componentes
   base, guardas arquiteturais, fronteiras de cliente e Storybook validado.
-- **O que ainda não existe**: consumo da API e de `libs/ui` pelo web,
+- **O que ainda não existe**: consumo da API pelo web,
   áreas por persona e Dockerfile do web (subtarefas seguintes da Fase 7);
   autenticação, domínio de negócio exposto por HTTP e os adapters de Stripe
   e Mapbox.

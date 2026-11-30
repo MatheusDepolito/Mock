@@ -122,3 +122,30 @@ export function findViolations(source, path) {
 
   return violations;
 }
+
+// Design tokens belong to `libs/ui` (ADR 010); its own guard only reaches
+// `apps/*/src`, which this app does not have. The markers are assembled from
+// fragments so that the guard scans its own directory too.
+export const TOKEN_MARKERS = [
+  ['@', 'theme'],
+  ['--', 'color-'],
+  ['--', 'scale-'],
+  ['--', 'breakpoint-'],
+  ['--', 'radius-'],
+  ['--', 'shadow-'],
+  ['--', 'font-sans'],
+].map((fragments) => fragments.join(''));
+
+const TAILWIND_CONFIG = /^tailwind\.config\./;
+
+/** Token ownership violations of one file; comments count too. */
+export function findTokenViolations(source, path) {
+  const violations = TOKEN_MARKERS.filter((marker) =>
+    source.includes(marker),
+  ).map((marker) => ({ path, rule: 'design-token', detail: marker }));
+  const name = posix.basename(path);
+
+  return TAILWIND_CONFIG.test(name)
+    ? [{ path, rule: 'tailwind-config', detail: name }, ...violations]
+    : violations;
+}

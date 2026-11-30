@@ -2,7 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { findViolations, SERVER_CONFIG_MODULE } from './rules.mjs';
+import {
+  findTokenViolations,
+  findViolations,
+  SERVER_CONFIG_MODULE,
+  TOKEN_MARKERS,
+} from './rules.mjs';
 
 const WEB_ROOT = resolve(import.meta.dirname, '..');
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
@@ -92,6 +97,75 @@ describe('real scan of apps/web', () => {
     expect(
       files.flatMap(({ file, path }) =>
         findViolations(readFileSync(file, 'utf8'), path),
+      ),
+    ).toEqual([]);
+  });
+});
+
+function listAllFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (!entry.isDirectory()) return [path];
+    return ['node_modules', '.next'].includes(entry.name)
+      ? []
+      : listAllFiles(path);
+  });
+}
+
+describe('design tokens stay in libs/ui (negative controls)', () => {
+  it('covers every marker of the contract', () => {
+    expect(TOKEN_MARKERS).toHaveLength(7);
+  });
+
+  it.each(TOKEN_MARKERS)('reports %s', (marker) => {
+    expect(
+      findTokenViolations(`.a { ${marker}x: 0; }`, 'app/globals.css'),
+    ).toEqual([
+      { path: 'app/globals.css', rule: 'design-token', detail: marker },
+    ]);
+  });
+
+  it.each([
+    'tailwind.config.js',
+    'tailwind.config.mjs',
+    'config/tailwind.config.ts',
+  ])('reports the file %s', (path) => {
+    expect(findTokenViolations('', path)).toEqual([
+      expect.objectContaining({ rule: 'tailwind-config' }),
+    ]);
+  });
+
+  it.each([
+    ["import '@mockp/ui/styles.css';", 'app/layout.tsx'],
+    ['<main className="bg-surface font-sans text-content" />', 'app/page.tsx'],
+    ["const plugins = { '@tailwindcss/postcss': {} };", 'postcss.config.mjs'],
+  ])('accepts %j', (source, path) => {
+    expect(findTokenViolations(source, path)).toEqual([]);
+  });
+});
+
+describe('real scan of apps/web for design tokens', () => {
+  const files = listAllFiles(WEB_ROOT).map((file) => ({
+    file,
+    path: relative(WEB_ROOT, file).replaceAll('\\', '/'),
+  }));
+
+  it('scans every file of the app, including the guard itself', () => {
+    expect(files.map(({ path }) => path)).toEqual(
+      expect.arrayContaining([
+        'app/layout.tsx',
+        'postcss.config.mjs',
+        'package.json',
+        'architecture/rules.mjs',
+        'architecture/architecture.spec.mjs',
+      ]),
+    );
+  });
+
+  it('defines no token and has no Tailwind config file', () => {
+    expect(
+      files.flatMap(({ file, path }) =>
+        findTokenViolations(readFileSync(file, 'utf8'), path),
       ),
     ).toEqual([]);
   });
