@@ -49,7 +49,8 @@ ela é a fonte de verdade do projeto.
   `@mockp/api-client` (exige `WEB_API_BASE_URL`); áreas vazias `/customer`,
   `/agent`, `/manager` e `/admin`, sem autenticação; smoke tests com
   Playwright por `yarn nx run web:e2e` (fora do `yarn validate`; exige o
-  Chromium do Playwright instalado).
+  Chromium do Playwright instalado); e CI no GitHub Actions, que roda
+  `yarn validate` ([ADR 012](docs/adr/012-continuous-integration.md)).
 - **O que já existe**: `libs/ui`, com tokens e CSS exportados, componentes
   base, guardas arquiteturais, fronteiras de cliente e Storybook validado.
 - **O que ainda não existe**: autenticação, domínio de
@@ -71,6 +72,10 @@ executa `yarn validate` automaticamente antes de cada commit local —
 isso é uma proteção de desenvolvimento, não substitui CI. Em ambientes
 sem Git (ex.: imagens Docker), desabilite a instalação/execução dos
 hooks com `HUSKY=0` (ex.: `HUSKY=0 yarn install`).
+
+Na CI, o check `validate` roda em pull requests e no push da `main` e é
+obrigatório para o merge
+([ADR 012](docs/adr/012-continuous-integration.md)).
 
 ## Como rodar o web
 

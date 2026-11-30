@@ -330,7 +330,8 @@ Detalhamento e consequências em
   payload vem do cliente gerado.
 - O CI deve detectar drift: contrato (`openapi.json`) ou cliente gerado
   desatualizados em relação ao código-fonte da API falham o pipeline
-  (targets `contract:generate` e `contract:check`, ver seção 13).
+  (target `contract:check`; `contract:generate` é execução manual e não
+  entra em pipeline, ver seção 13).
 
 > **Estado de implementação (Fase 5, `Completed`)**: o `openapi.json`
 > versionado está em `libs/api-client/openapi/openapi.json` e os tipos
@@ -792,6 +793,15 @@ independente do hook. Em ambientes sem Git (ex.: imagens Docker, alguns
 runners de CI com checkout raso), a instalação/execução dos hooks pode
 ser desabilitada definindo a variável de ambiente `HUSKY=0` antes de
 `yarn install` (ex.: `HUSKY=0 yarn install`).
+
+> **Estado de implementação (CI)**: o pipeline existe no GitHub Actions
+> (`.github/workflows/ci.yml`), com o job `validate`, que roda
+> `yarn validate` em pull requests e no push da `main`, sem `.env`,
+> secrets ou Docker. O ruleset da `main` exige pull request e o check
+> `validate`. `validate:infra`, `web:e2e`, o build das imagens e o deploy
+> ficam fora. Detalhes na
+> [ADR 012](adr/012-continuous-integration.md) (`Accepted`). Nenhuma
+> decisão desta seção é alterada por essa nota.
 
 ## 14. Observabilidade e operação
 
