@@ -7,6 +7,10 @@
  * (`yarn workspace ...` resolves the workspace graph there). A workspace
  * added without updating the Dockerfiles breaks the image build — the
  * 4.6-A and 5.2/5.3 incidents. See ADR 006, apps/api/Dockerfile.
+ *
+ * A standalone runtime (apps/web/Dockerfile, ADR 011 D7) ships a traced
+ * output without Yarn, so it needs no manifest there; its `build` stage
+ * follows the same rule as the others.
  */
 
 export type DockerfileStages = Record<string, string>;
@@ -73,14 +77,31 @@ function copyPatterns(workspace: string): {
 }
 
 /**
+ * What the `runtime` stage must carry: every workspace manifest (the default,
+ * for images that run Yarn there) or nothing, for a standalone output.
+ */
+export type RuntimePolicy = 'workspace-manifests' | 'standalone';
+
+/** The traced output that justifies the standalone exemption. */
+const STANDALONE_COPY =
+  /^[ \t]*COPY[ \t]+--from=build[ \t]+--chown=node:node[ \t]+\S+\/\.next\/standalone[ \t]+\.\/[ \t]*$/m;
+/** Anything that would make the runtime depend on the workspace graph. */
+const WORKSPACE_RUNTIME =
+  /^[ \t]*(?:COPY\b.*(?:node_modules|package\.json|yarn\.lock)|RUN\b.*\b(?:yarn|corepack)\b)/m;
+
+/**
  * For each of the `build` and `runtime` stages, the workspaces whose
  * `package.json` is not copied with the expected instruction. Throws if the
  * Dockerfile does not have both stages, so a layout change fails loudly
- * instead of passing in silence.
+ * instead of passing in silence. With the `standalone` policy the runtime
+ * needs no manifest, but it must really be a standalone one: it throws if the
+ * traced output is not copied, or if Yarn, Corepack, manifests or
+ * `node_modules` show up there.
  */
 export function findMissingWorkspaceCopies(
   dockerfile: string,
   workspaces: readonly string[],
+  runtimePolicy: RuntimePolicy = 'workspace-manifests',
 ): MissingWorkspaceCopies {
   const stages = parseDockerfileStages(dockerfile);
 
@@ -97,8 +118,21 @@ export function findMissingWorkspaceCopies(
   const build = stages['build'] as string;
   const runtime = stages['runtime'] as string;
 
+  const missingInBuild = workspaces.filter(
+    (ws) => !copyPatterns(ws).build.test(build),
+  );
+
+  if (runtimePolicy === 'standalone') {
+    if (!STANDALONE_COPY.test(runtime) || WORKSPACE_RUNTIME.test(runtime)) {
+      throw new Error(
+        'Dockerfile "runtime" stage is not a standalone runtime: it must copy .next/standalone and use no Yarn, Corepack, manifest or node_modules.',
+      );
+    }
+    return { build: missingInBuild, runtime: [] };
+  }
+
   return {
-    build: workspaces.filter((ws) => !copyPatterns(ws).build.test(build)),
+    build: missingInBuild,
     runtime: workspaces.filter((ws) => !copyPatterns(ws).runtime.test(runtime)),
   };
 }

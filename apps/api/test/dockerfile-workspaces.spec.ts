@@ -8,6 +8,7 @@ import {
 
 const REPO_ROOT = resolve(__dirname, '../../..');
 const DOCKERFILES = ['apps/api/Dockerfile', 'apps/worker/Dockerfile'];
+const STANDALONE_DOCKERFILE = 'apps/web/Dockerfile';
 
 function isFile(path: string): boolean {
   try {
@@ -96,6 +97,85 @@ describe('the real Dockerfiles copy the package.json of every workspace', () => 
       });
     },
   );
+});
+
+describe('the standalone web Dockerfile', () => {
+  const text = readFileSync(join(REPO_ROOT, STANDALONE_DOCKERFILE), 'utf8');
+
+  it('copies every workspace manifest in build and none in runtime', () => {
+    expect(
+      findMissingWorkspaceCopies(text, discoverWorkspaces(), 'standalone'),
+    ).toEqual({ build: [], runtime: [] });
+  });
+
+  it('would fail the default policy: the exemption is explicit', () => {
+    const workspaces = discoverWorkspaces();
+
+    expect(findMissingWorkspaceCopies(text, workspaces).runtime).toEqual(
+      workspaces,
+    );
+  });
+});
+
+describe('standalone runtime policy (synthetic Dockerfiles)', () => {
+  const WORKSPACES = ['apps/web', 'libs/a'];
+  const STANDALONE =
+    'COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./';
+  const dockerfile = (build: string[], runtime: string[]): string =>
+    [
+      'FROM node:24 AS build',
+      ...build,
+      'FROM node:24 AS runtime',
+      ...runtime,
+    ].join('\n');
+  const ALL_BUILD = WORKSPACES.map((ws) => BUILD_COPY(ws));
+
+  it('accepts a traced output without any manifest in runtime', () => {
+    expect(
+      findMissingWorkspaceCopies(
+        dockerfile(ALL_BUILD, [STANDALONE, 'CMD ["node", "server.js"]']),
+        WORKSPACES,
+        'standalone',
+      ),
+    ).toEqual({ build: [], runtime: [] });
+  });
+
+  it('still flags a manifest missing in the build stage', () => {
+    expect(
+      findMissingWorkspaceCopies(
+        dockerfile([BUILD_COPY('apps/web')], [STANDALONE]),
+        WORKSPACES,
+        'standalone',
+      ),
+    ).toEqual({ build: ['libs/a'], runtime: [] });
+  });
+
+  it.each([
+    ['no traced output', []],
+    ['the output only in a comment', [`# ${STANDALONE}`]],
+    ['the workspace node_modules', [STANDALONE, 'COPY /app/node_modules ./']],
+    ['a manifest', [STANDALONE, RUNTIME_COPY('libs/a')]],
+    ['Corepack', [STANDALONE, 'RUN corepack enable']],
+    ['a Yarn command', [STANDALONE, 'RUN yarn install']],
+  ])('rejects a runtime with %s', (_, runtime) => {
+    expect(() =>
+      findMissingWorkspaceCopies(
+        dockerfile(ALL_BUILD, runtime),
+        WORKSPACES,
+        'standalone',
+      ),
+    ).toThrow(/not a standalone runtime/);
+  });
+
+  it('still requires both stages', () => {
+    expect(() =>
+      findMissingWorkspaceCopies(
+        'FROM node:24 AS build\n',
+        WORKSPACES,
+        'standalone',
+      ),
+    ).toThrow(/no "runtime" stage/);
+  });
 });
 
 describe('findMissingWorkspaceCopies (synthetic Dockerfiles)', () => {

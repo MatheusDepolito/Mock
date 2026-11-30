@@ -195,6 +195,10 @@ limitação operacional do harness, não um requisito do app.
    `outputFileTracingRoot` na raiz do workspace. O artefato gerou
    `apps/web/.next/standalone/apps/web/server.js`, iniciou com `node`, recebeu
    configuração em runtime e respondeu HTTP 200.
+   Resultado da 7.10: `apps/web/Dockerfile` entrega runtime não-root só com o
+   standalone e os assets estáticos (383 MB), configurado em execução. O
+   build exige os `tsconfig` de todos os workspaces por causa do
+   `typescript-sync` do Nx; `docker stop` encerra com código `143`.
 8. **D8 — `tsconfig.json` raiz.** Adicionar a referência do web. O
    `@nx/js:typescript-sync` recusou o build sem referências a `apps/web`,
    `libs/ui` e `libs/api-client` na raiz e às três libs no tsconfig do web; o

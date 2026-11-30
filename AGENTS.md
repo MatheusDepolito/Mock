@@ -168,8 +168,8 @@ Os riscos residuais aceitos e seus gatilhos estão em
 
 Limites de escopo:
 
-- A Fase 7 está `In Progress`; as subtarefas 7.0 a 7.9 estão
-  concluídas, e as subtarefas 7.10, 7.10.1 e 7.11 permanecem `Pending` e exigem
+- A Fase 7 está `In Progress`; as subtarefas 7.0 a 7.10 estão
+  concluídas, e as subtarefas 7.10.1 e 7.11 permanecem `Pending` e exigem
   autorização explícita e individual. Não amplie `apps/web`, não crie
   outras `libs/*` de produto, autenticação, domínio de negócio ou qualquer
   outra peça técnica da Fase 7 sem essa autorização. As Fases 8 e 9 permanecem `Pending` e

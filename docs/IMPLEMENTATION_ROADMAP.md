@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.9 `Completed`; smoke tests de navegador; 7.10, 7.10.1 e 7.11 permanecem `Pending`.                                                     |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.10 `Completed`; imagem standalone do web; 7.10.1 e 7.11 permanecem `Pending`.                                                          |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -75,7 +75,7 @@ exige autorização explícita.
 | O timeout do probe de readiness do PostgreSQL garante prazo finito de resposta, mas não cancela necessariamente uma tentativa física de conexão pendente em falha extrema de rede; `connectionTimeoutMillis` não foi adicionado ao `PrismaService` compartilhado.                                                                                                                                                                       | Fase 3, Tarefa 3.4                      | Primeiro uso do `PrismaService` por um Controller/serviço de domínio, ou qualquer incidente de readiness pendurado. |
 | O isolamento por banco lógico `1` do Redis nos testes reais e no preflight do worker é convenção, não garantia técnica; o preflight mitiga, não elimina execução concorrente.                                                                                                                                                                                                                                                           | Fase 4, 4.5, 4.6 e 4.7                  | Segundo consumidor real do Redis do Compose, ou execução concorrente de testes.                                     |
 | `host.docker.internal` (caminho container → Redis/PostgreSQL do host) só existe no Docker Desktop.                                                                                                                                                                                                                                                                                                                                      | Fase 3, 3.5; Fase 4, 4.6 e 4.7          | Primeira execução em outro ambiente (CI/Linux nativo) ou a Fase 9 (Compose `full`).                                 |
-| O grafo de workspaces está duplicado nos Dockerfiles da API e do worker; um workspace novo exige ajustar os dois (há guarda automática no `yarn validate` desde a 5.10-B) e atualizar a sentinela de `apps/api/test/dockerfile-workspaces.spec.ts` (lista fixa de workspaces).                                                                                                                                                          | Fase 4, 4.6 e 4.7; Fase 5, 5.10-B       | Criação de qualquer workspace novo (`apps/web`, `libs/ui`, …) ou novo Dockerfile.                                   |
+| O grafo de workspaces está duplicado nos Dockerfiles da API, do worker e (só no estágio de build) do web; um workspace novo exige ajustar os três (há guarda automática no `yarn validate` desde a 5.10-B) e atualizar a sentinela de `apps/api/test/dockerfile-workspaces.spec.ts` (lista fixa de workspaces).                                                                                                                         | Fase 4, 4.6 e 4.7; Fase 5, 5.10-B       | Criação de qualquer workspace novo (`apps/web`, `libs/ui`, …) ou novo Dockerfile.                                   |
 | Imagens grandes: o `node_modules` completo da imagem do worker inclui pacotes Prisma/`pg` inertes (sem import nem acesso a banco, provado).                                                                                                                                                                                                                                                                                             | Fase 4, 4.6 e 4.7                       | Fase 9, ou qualquer necessidade de reduzir tamanho/tempo de build das imagens.                                      |
 | O Dockerfile do worker não foi exercitado via profile `full` do Compose.                                                                                                                                                                                                                                                                                                                                                                | Fase 4, 4.6 e 4.7                       | Fase 9 (profile `full` do Compose).                                                                                 |
 | A ADR 006 mantém divergências factuais apenas reportadas, sem alteração: a seção "Dockerfile da API e Prisma" lista só `libs/config`, e há menções ao catálogo original de 4 papéis globais (superseded pela ADR 007; o seed atual tem 2). A ADR permanece `Accepted`.                                                                                                                                                                  | Fase 3, 3.5 e 3.6; Fase 4, 4.6 e 4.7    | Próxima alteração autorizada da ADR 006 ou do Dockerfile da API.                                                    |
@@ -2240,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.9 concluídas; as subtarefas
-7.10, 7.10.1 e 7.11 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.10 concluídas; as subtarefas
+7.10.1 e 7.11 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2426,13 +2426,29 @@ as quatro áreas de persona como layouts vazios.
   próprio: o `typecheck` roda `next typegen` antes do `tsc`, e o tsconfig do
   web exclui `.next/dev` (o `next build` já ignorava esses tipos). Coberto
   por teste (web de 94 para 96) e provado depois de um `serve` real.
-- **7.10 — Dockerfile isolado do web**: `Pending`. Criar imagem multi-stage
+- **7.10 — Dockerfile isolado do web**: `Completed`. Criar imagem multi-stage
   com bases fixadas, output standalone, usuário não-root, sem
   `node_modules` do host e sem rede em runtime; atualizar `.dockerignore` e
   estender a guarda dos Dockerfiles sem enfraquecer a política da API e do
   worker. Provar build, processo PID 1, usuário, inicialização e resposta
   HTTP. Não alterar nem executar o profile Compose `full`, reservado à
   Fase 9.
+  **Resultado**: `apps/web/Dockerfile` multi-stage sobre
+  `node:24.18.0-bookworm-slim`; o runtime leva só a saída standalone e
+  `.next/static` (não há `public`), roda como `node` e não embute a URL da
+  API. O estágio de build copia também os `tsconfig` dos outros workspaces,
+  exigidos pelo `typescript-sync` do Nx no build do Next. O `.dockerignore`
+  passou a excluir saídas e `.env` em qualquer nível. A guarda exige todos
+  os manifests no build do web e isenta o runtime somente se ele for mesmo
+  standalone; a política da API e do worker não mudou. **Medições**
+  (`mockp-web:7.10-test`): 383.132.126 B; build sem cache em 83,1 s. **Provas**
+  sem `--init`: `/`, as 4 áreas, CSS e fonte com `200`; PID 1 é o `node`
+  (título `next-server`); a mesma imagem exibiu duas URLs; sem a variável,
+  `/` respondeu `500` com `ClientConfigError`; respondeu com
+  `--network none`; sem `.env`, `.git` ou fontes de `apps/api`;
+  `docker stop` em 730 ms, sem `SIGKILL`, com código de saída `143`. API e
+  worker continuam construindo (`7.10-test`: 2.180.751.328 B em 164,2 s e
+  2.180.071.370 B em 23,9 s).
 - **7.10.1 — Instalação focada nas imagens da API e do worker**:
   `Pending`. Decisão registrada na 7.4: as imagens chegaram a ~2,17 GB na
   7.3; depois da 7.10, instalar em cada imagem somente o que o respectivo

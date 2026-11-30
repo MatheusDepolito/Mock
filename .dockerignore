@@ -9,22 +9,30 @@
 .vscode
 .idea
 
-# Environment files — never sent to a Docker build context
-.env
-.env.*
-!.env.example
+# Environment files — never sent to a Docker build context, at any depth
+**/.env
+**/.env.*
+!**/.env.example
 
-# Dependencies and build/test outputs — the image builds its own inside
-# the container; none of this is ever read from the host
-node_modules
-dist
-coverage
+# Dependencies and build/test outputs, at any depth — the image builds its
+# own inside the container; none of this is ever read from the host
+**/node_modules
+**/dist
+**/coverage
+**/.next
+**/next-env.d.ts
+**/storybook-static
+**/test-results
+**/playwright-report
+**/blob-report
+**/*.tsbuildinfo
+tmp
 .nx
 .yarn/cache
 .yarn/install-state.gz
 
 # Local infra state and logs
-*.log
+**/*.log
 npm-debug.log*
 
 # Docs and local tooling not needed to build or run the image — a
