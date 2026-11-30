@@ -2421,9 +2421,11 @@ as quatro áreas de persona como layouts vazios.
   passou contra a API real. Pré-requisito: `playwright install chromium`
   (Playwright 1.65.1; 333 MiB baixados, 745 MiB em disco).
   **Observação**: saídas antigas do `next dev` (`apps/web/.next/dev`, para
-  onde o `next-env.d.ts` aponta) podem reprovar o `web:typecheck`, e o Nx
-  não as considera no cache; removê-las junto com o `next-env.d.ts`
-  resolveu.
+  onde o `next-env.d.ts` apontava) reprovavam o `web:typecheck`, e o Nx não
+  as considera no cache. Por decisão do responsável, corrigido em commit
+  próprio: o `typecheck` roda `next typegen` antes do `tsc`, e o tsconfig do
+  web exclui `.next/dev` (o `next build` já ignorava esses tipos). Coberto
+  por teste (web de 94 para 96) e provado depois de um `serve` real.
 - **7.10 — Dockerfile isolado do web**: `Pending`. Criar imagem multi-stage
   com bases fixadas, output standalone, usuário não-root, sem
   `node_modules` do host e sem rede em runtime; atualizar `.dockerignore` e

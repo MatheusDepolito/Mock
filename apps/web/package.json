@@ -34,7 +34,7 @@
       "typecheck": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "tsc -b tsconfig.json",
+          "command": "next typegen && tsc -b tsconfig.json",
           "cwd": "apps/web"
         }
       },
