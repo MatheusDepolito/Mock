@@ -2796,6 +2796,7 @@ e 9. Os valores foram aprovados pelo responsável pelo projeto em
 | CSS do `web:build`                     | `@font-face` de Inter e Cal Sans locais, 0 URL remota, 0 blur |
 | Navegador, 1280 px e 375 px (Chromium) | `/`, `/customer` e Tokens sem rolagem horizontal da página    |
 
-**Observação**: os títulos das páginas do web mudaram de família e peso e
-seguem no tamanho que já tinham (16 px); aplicar tamanhos maiores não fez
-parte desta entrega.
+**Títulos** (ajuste autorizado depois, commit `613bb8d`): os `h1` das
+páginas do web usam `text-3xl sm:text-4xl`, e os títulos da página
+"Tokens" do Storybook usam `font-display`. Provas após o ajuste: 559 testes
+de `ui`, 98 do web e `web:e2e` com 11 de 11.
