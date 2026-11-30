@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.7 `Completed`; readiness da API exibido pelo web; 7.8 a 7.11 e 7.10.1 permanecem `Pending`.                                            |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.8 `Completed`; quatro áreas vazias por persona; 7.9 a 7.11 e 7.10.1 permanecem `Pending`.                                              |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2240,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.7 concluídas; as subtarefas
-7.8 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.8 concluídas; as subtarefas
+7.9 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2388,13 +2388,23 @@ as quatro áreas de persona como layouts vazios.
   `build` continua com Turbopack. **Prova** contra a API real no navegador:
   pronto; `503` com `Redis is not ready.` (API reiniciada com Redis
   inacessível); e falha de rede com a API encerrada.
-- **7.8 — Áreas vazias por persona**: `Pending`. Criar `/customer`,
+- **7.8 — Áreas vazias por persona**: `Completed`. Criar `/customer`,
   `/agent`, `/manager` e `/admin` com `layout.tsx` finos que compõem
   `AppShell`, `AppHeader` e `SideNav`; manter os dados de menu e o estado
   da rota em `apps/web`; implementar somente a fronteira Client Component
   necessária para as props de função e o adaptador do link do Next. Testar
   rotas, landmarks, item corrente, gaveta móvel e acessibilidade. Sem
   autenticação, autorização ou lógica de negócio.
+  **Resultado**: `/customer`, `/agent`, `/manager` e `/admin`, com
+  `layout.tsx` e `page.tsx` em Server Components, prerenderizadas como
+  estáticas. `personas/persona-shell.tsx` é o Client Component que recebe só
+  o identificador da persona, tem os dados de menu (um item "Início"), marca
+  o item corrente por `usePathname` e adapta o `next/link` repassando
+  `onClick`. Nenhuma mudança em `libs/ui`. Testes do web de 74 para 94,
+  com `axe-core` 4.12.1 sobre a gaveta fechada e aberta (em jsdom o
+  contraste não é calculado). **Navegador** (`serve`): as 4 rotas com um
+  `main`, uma navegação e o item corrente; a 375 px, a gaveta abriu e fechou
+  ao tocar no link em `/customer`.
 - **7.9 — Smoke tests de navegador**: `Pending`. Adicionar Playwright na
   versão e forma aprovadas pelo spike; cobrir a página técnica e as quatro
   rotas com rede controlada na suíte padrão; manter o smoke contra API real
