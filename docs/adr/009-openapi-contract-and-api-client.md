@@ -198,10 +198,12 @@ eol` no `openapi.json` devolve `text: set` e `eol: lf`).
     Node `>=24.18.0 <25`. Confirmado na 5.9 no código compilado: o
     `require()` do CommonJS em `dist/src/index.js` expõe
     `createApiClient` e faz uma chamada com `fetch` injetado, sem
-    rede. Ponto em aberto, só reportado: o `dist/src/types.d.ts`
-    referencia `./generated/schema`, que não existe no `dist`, e o
-    `exports` da lib aponta `types` para `./src/index.ts`; decidir antes
-    de qualquer consumo de tipos via `dist`.
+    rede. Ponto fechado na subtarefa 7.4: o
+    `dist/src/types.d.ts` referencia `./generated/schema`, que o `tsc`
+    não copiava; o `build` da lib passa a copiar o `schema.d.ts` para
+    `dist/src/generated/`, e um teste da lib exige que todo import
+    relativo dos `.d.ts` do `dist` resolva. O `exports` não mudou:
+    `types` continua apontando para `./src/index.ts`.
 
 ### Resultado do spike 5.1
 

@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.3 `Completed`; fundação de `apps/web` criada; 7.4 a 7.11 permanecem `Pending`.                                                         |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.4 `Completed`; consumo de `libs/api-client` provado; 7.5 a 7.11 e 7.10.1 permanecem `Pending`.                                         |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -82,9 +82,8 @@ exige autorização explícita.
 | A propagação de `X-Request-Id` HTTP → job não foi comprovada (só o `requestId` do comando interno até o worker; nenhum endpoint HTTP enfileira jobs).                                                                                                                                                                                                                                                                                   | Fase 4, 4.7                             | Primeiro endpoint HTTP que enfileire um job.                                                                        |
 | Warning de peer `typescript ^5.x` × 6.0.3 do `openapi-typescript` aceito como exceção documentada (sem override, sem `resolutions`, sem `--legacy-peer-deps`).                                                                                                                                                                                                                                                                          | Fase 5, 5.1, 5.2 e ADR 009 (D7)         | Nova versão do `openapi-typescript` com suporte ao TypeScript 6, ou troca de versão do TypeScript.                  |
 | `contract:check` roda com `cache: false` e custa tempo no `yarn validate` (32 s totais com cache do Nx desligado, 13,8 s no `run-many` principal, medidos na 5.10).                                                                                                                                                                                                                                                                     | Fase 5, 5.10 e 5.11                     | Duração do `yarn validate` incomodar o fluxo, ou introdução de CI.                                                  |
-| Os `.d.ts` do `dist` do `api-client` referenciam `./generated/schema`, que não existe no `dist`, e o `exports` aponta `types` para a fonte `src/`.                                                                                                                                                                                                                                                                                      | Fase 5, 5.10                            | Fase 7, ao configurar o consumo da lib pelo `apps/web`.                                                             |
 | O `tsconfig.json` raiz tem uma lacuna histórica quanto a `worker`/`queue`, não alterada por não ser necessária à Fase 5.                                                                                                                                                                                                                                                                                                                | Fase 5 (nota após a tabela de decisões) | Quando um workspace novo precisar de referência no `tsconfig.json` raiz.                                            |
-| Dependências de UI (React, Tailwind e afins) passam a ser instaladas nas imagens da API e do worker, porque os Dockerfiles acompanham o grafo de workspaces (D14 da ADR 010); refatorá-los seria mudança de infraestrutura. Medido na 6.2: imagens de ~1,34 GB (`5.11-test`) para ~1,69 GB (`6.2-test`), com `yarn install --immutable` de ~25 s no build.                                                                              | Fase 6, D14 e 6.2                       | Reduzir tempo/tamanho de build das imagens, ou a Fase 7.                                                            |
+| Dependências de UI (React, Tailwind e afins) passam a ser instaladas nas imagens da API e do worker, porque os Dockerfiles acompanham o grafo de workspaces (D14 da ADR 010); refatorá-los seria mudança de infraestrutura. Medido na 6.2: imagens de ~1,34 GB (`5.11-test`) para ~1,69 GB (`6.2-test`), com `yarn install --immutable` de ~25 s no build. Medido na 7.3: ~2,17 GB (`7.3-test`).                                        | Fase 6, D14 e 6.2                       | Subtarefa 7.10.1 (instalação focada nas imagens da API e do worker), depois da 7.10.                                |
 | O Storybook no `validate:nx` (D13 da ADR 010) aumentou a duração do `yarn validate`. Medido na 6.7: sem cache, de ~38,6 s (2 execuções) para ~43,5 s (mediana de 5, de 38,9 a 46,7 s), cerca de +13%; com cache quente, de 14,2 s para 15,2 s; `storybook:build` a frio ~9,6 s (mediana de 3), ~50 ms em acerto de cache e ~5,2 s após alterar uma story; 57 stories e ~7,8 MB. A D13 não foi alterada: reavaliar se o custo incomodar. | Fase 6, D13 e 6.7                       | Duração do `yarn validate` incomodar o fluxo, ou introdução de CI.                                                  |
 | `libs/ui` é consumida como fonte TS/TSX (D6 da ADR 010), o que exige configuração no consumidor (`transpilePackages` explícito e `@source` ou `styles.css` do Tailwind).                                                                                                                                                                                                                                                                | Fase 6, D6 e 6.1                        | Fase 7, ao configurar o `apps/web` (`transpilePackages`).                                                           |
 | `libs/ui` é ESM com imports relativos sem extensão (D6b da ADR 010): só roda em bundlers (Vite, Storybook, Next), não no Node nativo.                                                                                                                                                                                                                                                                                                   | Fase 6, D6b e 6.1                       | Qualquer script Node que precise importar `libs/ui`.                                                                |
@@ -2241,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.3 concluídas; as subtarefas
-7.4 a 7.11 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.4 concluídas; as subtarefas
+7.5 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2307,12 +2306,23 @@ as quatro áreas de persona como layouts vazios.
   nenhum job processado, `docker stop` (`SIGTERM`) em 498 ms com
   `ExitCode=0`. Contêineres temporários removidos; `postgres` e `redis` não
   foram parados nem recriados.
-- **7.4 — Gate de consumo de `libs/api-client`**: `Pending`. Provar, em
+- **7.4 — Gate de consumo de `libs/api-client`**: `Completed`. Provar, em
   checkout limpo e build de produção, a resolução pública normal do cliente
   e de seus tipos. Se o risco conhecido do `dist` se confirmar, corrigir o
   pacote em alteração isolada e sincronizar a ADR 009; sem deep import,
   alias privado, DTO manual ou dependência de artefato preexistente na
   máquina. Nenhuma feature do web nesta subtarefa.
+  **Resultado**: o risco do `dist` se confirmou (sonda externa com
+  `skipLibCheck: false`: `TS2307` em `./generated/schema`, e
+  `ProblemDetails` aceitava um número). O `build` da lib passou a copiar
+  `schema.d.ts` para `dist/src/generated/`, sem mudar `exports`; um teste
+  permanente exige que todo import relativo dos `.d.ts` do `dist` resolva,
+  e o `test` do pacote depende do `build` (sem o asset, o teste falha).
+  **Gate** em cópia limpa fora do repositório: `yarn install --immutable`
+  sem diff; `web:typecheck` antes de qualquer build; uma página de sonda
+  usando `createApiClient` e `ProblemDetails` por `@mockp/api-client`
+  passou em `web:typecheck` e `web:build`; um path inexistente em
+  `client.GET` falhou com `TS2345`. A cópia foi removida.
 - **7.5 — Entrypoint `@mockp/config/client`**: `Pending`. Criar schema,
   loader puro, erro tipado, exports e testes para somente a configuração
   pública necessária ao web; integrar a URL base da API pela estratégia
@@ -2351,6 +2361,10 @@ as quatro áreas de persona como layouts vazios.
   worker. Provar build, processo PID 1, usuário, inicialização e resposta
   HTTP. Não alterar nem executar o profile Compose `full`, reservado à
   Fase 9.
+- **7.10.1 — Instalação focada nas imagens da API e do worker**:
+  `Pending`. Decisão registrada na 7.4: as imagens chegaram a ~2,17 GB na
+  7.3; depois da 7.10, instalar em cada imagem somente o que o respectivo
+  serviço usa. Exige autorização própria.
 - **7.11 — Validação integrada e fechamento**: `Pending`. Executar
   `git diff --check`, `yarn validate`, targets específicos do web,
   `nx serve web`, health contra API real, smoke de navegador e imagem web;

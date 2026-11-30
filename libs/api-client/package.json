@@ -25,9 +25,19 @@
           "main": "libs/api-client/src/index.ts",
           "tsConfig": "libs/api-client/tsconfig.build.json",
           "assets": [
-            "libs/api-client/*.md"
+            "libs/api-client/*.md",
+            {
+              "input": "libs/api-client/src/generated",
+              "glob": "schema.d.ts",
+              "output": "src/generated"
+            }
           ]
         }
+      },
+      "test": {
+        "dependsOn": [
+          "build"
+        ]
       },
       "typecheck": {
         "executor": "nx:run-commands",
