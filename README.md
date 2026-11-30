@@ -6,11 +6,12 @@ corretoras.
 **Estado**: a **Fase 7 — App Next.js e áreas por persona** está
 `In Progress`; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
 `Pending`. A Fase 6 continua sendo a última fase concluída. As subtarefas
-7.0 a 7.10 concluíram a abertura, o planejamento, o spike isolado de
+7.0 a 7.10.1 concluíram a abertura, o planejamento, o spike isolado de
 compatibilidade, a fundação mínima de `apps/web`, o gate de consumo de
 `libs/api-client`, a configuração client-safe, a fundação visual do web, a
 página de readiness da API, as áreas vazias por persona, os smoke tests de
-navegador e a imagem Docker do web.
+navegador, a imagem Docker do web e a instalação focada nas imagens da API e
+do worker.
 O status detalhado, por fase e subtarefa, e os riscos
 residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de

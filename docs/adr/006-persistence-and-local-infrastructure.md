@@ -721,6 +721,10 @@ seja realmente executável sem rede e sem nenhum arquivo do host:
      `apps/api/src/generated/prisma-client`; o `tsc` compilado fica em
      `dist/apps/api` (destino já fixado em
      `apps/api/tsconfig.build.json` desde a Fase 2).
+- **Nota (subtarefa 7.10.1 do roadmap)**: o `node_modules/` do runtime já
+  não vem do stage `build`, e sim de um stage `prod-deps`, derivado dele,
+  que roda `yarn workspaces focus mockp-platform api --production`; os demais
+  arquivos continuam vindo de `build`, e o `migrate deploy` segue sem rede.
 - **Stage `runtime` (final)**:
   1. Mesma imagem-base; repete
      `RUN corepack enable && corepack prepare yarn@4.12.0 --activate`

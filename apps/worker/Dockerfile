@@ -53,6 +53,14 @@ COPY libs/queue/*.md ./libs/queue/
 RUN yarn nx run worker:build
 
 
+# Production dependencies of this service only: the root workspace (where the
+# NestJS runtime dependencies live) and worker, with their workspace libraries.
+# It starts from `build`, whose Yarn cache already holds every package.
+FROM build AS prod-deps
+
+RUN HUSKY=0 yarn workspaces focus mockp-platform worker --production
+
+
 FROM node:24.18.0-bookworm-slim AS runtime
 
 # Fixed, world-readable Corepack cache — see apps/api/Dockerfile for the
@@ -71,9 +79,9 @@ COPY --from=build --chown=node:node /app/libs/config/package.json ./libs/config/
 COPY --from=build --chown=node:node /app/libs/queue/package.json ./libs/queue/package.json
 COPY --from=build --chown=node:node /app/libs/ui/package.json ./libs/ui/package.json
 
-# Full node_modules from the build stage, including the workspace
+# Production node_modules from the prod-deps stage, including the workspace
 # symlinks for @mockp/config and @mockp/queue (resolved to ./libs/*).
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 
 # Compiled output of both workspace libs, required by their package.json
 # "exports" maps at runtime.

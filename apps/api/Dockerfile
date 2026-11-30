@@ -57,6 +57,14 @@ COPY libs/queue/*.md ./libs/queue/
 RUN yarn nx run api:build
 
 
+# Production dependencies of this service only: the root workspace (where the
+# NestJS runtime dependencies live) and api, with their workspace libraries.
+# It starts from `build`, whose Yarn cache already holds every package.
+FROM build AS prod-deps
+
+RUN HUSKY=0 yarn workspaces focus mockp-platform api --production
+
+
 FROM node:24.18.0-bookworm-slim AS runtime
 
 # Corepack's downloaded release cache lives under $HOME by default
@@ -82,12 +90,12 @@ COPY --from=build --chown=node:node /app/libs/config/package.json ./libs/config/
 COPY --from=build --chown=node:node /app/libs/queue/package.json ./libs/queue/package.json
 COPY --from=build --chown=node:node /app/libs/ui/package.json ./libs/ui/package.json
 
-# Full node_modules from the build stage — already includes the
+# Production node_modules from the prod-deps stage — includes the
 # `prisma` CLI (a runtime `dependency` of apps/api, not a devDependency,
 # specifically so `migrate deploy` can run from this very image with no
 # network access) and the `@mockp/config` workspace symlink, which
 # resolves to ./libs/config below.
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 
 # `@mockp/config`'s package.json "exports" map points "./server" at
 # "./dist/src/server/index.js" *relative to libs/config/package.json* —
