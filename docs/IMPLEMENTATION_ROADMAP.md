@@ -2665,15 +2665,30 @@ local, como exige a seção 13 de
   (`Proposed`) e esta seção, sem workflow, código, configuração ou
   mudança no GitHub. **Pronto quando**: os dois documentos estão
   commitados, com links válidos e `yarn validate` verde.
-- **CI.1 — Workflow, push e pull request**: `Pending`. **Escopo**:
+- **CI.1 — Workflow, push e pull request**: `Completed`. **Escopo**:
   `.github/workflows/ci.yml` conforme a ADR 012, reconferindo os SHAs das
   actions; push da branch e abertura do pull request. **Pronto quando**: o
-  check `validate` está verde no runner.
-- **CI.2 — Ruleset e prova negativa**: `Pending`. **Escopo**: ruleset da
-  `main` conforme a ADR 012 (D11), criado pelo responsável ou com
-  autorização explícita, depois da primeira execução do check; um pull
-  request com erro proposital. **Pronto quando**: esse pull request
-  aparece bloqueado para merge e é depois fechado sem merge.
+  check `validate` está verde no runner. **Resultado**: a ADR 012 foi
+  aprovada pelo responsável em 2026-11-30 e segue `Proposed` até a CI.3.
+  Workflow criado no commit `10ee85c`, com os SHAs das duas actions
+  reconferidos; além de `HUSKY=0`, o job define
+  `NX_DEFAULT_OUTPUT_STYLE: static`, apenas para os logs mostrarem a saída
+  das tarefas, e o comando continua exatamente `yarn validate`. No
+  [pull request 2](https://github.com/MatheusDepolito/Mock/pull/2), o
+  check `validate` ficou verde na
+  [execução 46526042599](https://github.com/MatheusDepolito/Mock/actions/runs/46526042599),
+  em `ubuntu-24.04`, com Node 24.18.0 e Yarn 4.12.0, token somente com
+  leitura, sem `.env`, nenhum acerto de cache no `run-many` principal do
+  Nx, as mesmas contagens de testes por projeto da execução local e a
+  árvore limpa ao final. É o primeiro `yarn validate` completo registrado
+  em Linux. **Durações**: job em 2 min 9 s; passo `yarn validate` em 68 s
+  (`yarn install --immutable` em 48 s).
+- **CI.2 — Ruleset e prova negativa**: `Pending`. **Pré-condição**: PR da
+  CI.1 mesclado pelo responsável e execução de push na `main` verde.
+  **Escopo**: ruleset da `main` conforme a ADR 012 (D11), criado pelo
+  responsável ou com autorização explícita, depois da primeira execução do
+  check; um pull request com erro proposital. **Pronto quando**: esse pull
+  request aparece bloqueado para merge e é depois fechado sem merge.
 - **CI.3 — Medição e fechamento**: `Pending`. **Escopo**: medir as
   durações; revisar os riscos residuais de `host.docker.internal`,
   `contract:check` e Storybook; atualizar README.md, AGENTS.md e a nota da
