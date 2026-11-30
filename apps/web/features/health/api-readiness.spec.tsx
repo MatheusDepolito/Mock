@@ -69,11 +69,14 @@ describe('ApiReadiness', () => {
     );
   });
 
-  it('shows the detail of a 503 Problem Details', async () => {
+  it('shows a fixed text for a 503 Problem Details, never its detail', async () => {
     renderWith(async () => problem(503, 'Redis is not ready.'));
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toBe('API indisponívelRedis is not ready.');
+    expect(alert.textContent).toBe(
+      'API indisponívelUm ou mais serviços da API não estão prontos. Recarregue a página para tentar novamente.',
+    );
+    expect(document.body.textContent).not.toContain('Redis is not ready.');
   });
 
   it.each<[string, () => Promise<Response>]>([

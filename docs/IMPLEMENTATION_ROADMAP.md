@@ -2377,7 +2377,7 @@ as quatro áreas de persona como layouts vazios.
   instância; a landing, ainda Server Component, passa o objeto de
   `getPublicConfig()` à feature `features/health`, que consulta a rota só
   por `@mockp/api-client`, sem retry, e mostra carregando, pronto, `503`
-  (com o `detail`) e falha de rede ou resposta inesperada. A landing passou
+  (com texto fixo; o `detail`, reservado pelo contrato a diagnóstico, deixou de ser exibido em correção posterior) e falha de rede ou resposta inesperada. A landing passou
   a exigir `WEB_API_BASE_URL` em runtime. Dependências de teste:
   `jsdom` 30.1.3, `@testing-library/react` 16.3.3 e
   `@testing-library/dom` 10.4.2; testes do web de 65 para 74.

@@ -37,7 +37,8 @@ export function ApiReadiness({ config, fetch }: ApiReadinessProps) {
   if (readiness.data.state === 'unavailable') {
     return (
       <Alert tone="danger" title="API indisponível">
-        {readiness.data.detail}
+        Um ou mais serviços da API não estão prontos. Recarregue a página para
+        tentar novamente.
       </Alert>
     );
   }

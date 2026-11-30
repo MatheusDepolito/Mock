@@ -8,10 +8,16 @@ export type Readiness =
       state: 'ready';
       checks: components['schemas']['HealthReadyChecksDto'];
     }
-  | { state: 'unavailable'; detail: ProblemDetails['detail'] };
+  | { state: 'unavailable' };
 
-/** The error body comes from the network: check it before reading it. */
-function hasDetail(body: unknown): body is Pick<ProblemDetails, 'detail'> {
+/**
+ * The error body comes from the network: a 503 is the API saying it is not
+ * ready only when it carries Problem Details. `detail` is reserved by the
+ * contract for diagnostics, so it never leaves this module.
+ */
+function isProblemDetails(
+  body: unknown,
+): body is Pick<ProblemDetails, 'detail'> {
   return (
     typeof body === 'object' &&
     body !== null &&
@@ -37,8 +43,8 @@ export function readinessQueryOptions(
         return { state: 'ready', checks: data.checks };
       }
 
-      if (response.status === 503 && hasDetail(error)) {
-        return { state: 'unavailable', detail: error.detail };
+      if (response.status === 503 && isProblemDetails(error)) {
+        return { state: 'unavailable' };
       }
 
       throw new Error(`Unexpected readiness response: ${response.status}`);

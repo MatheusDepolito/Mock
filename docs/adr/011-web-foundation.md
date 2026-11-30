@@ -157,6 +157,10 @@ limitação operacional do harness, não um requisito do app.
    futuro `e2e` permanecem targets explícitos. O `build` depende de
    `^build` e, desde a 7.5, também do `typecheck` do próprio web: em checkout
    limpo, o `next build` exige as declarações das libs referenciadas.
+   Desde a 7.7, `serve` usa `next dev --webpack`, porque o Turbopack não lê as
+   fontes ESM das libs declaradas `commonjs` (condição `development`), e o
+   `build` usa Turbopack. **Risco:** desenvolvimento e build usam bundlers
+   diferentes e podem divergir.
 2. **D2 — versões.** Adotar exatamente a matriz acima. Os providers dos
    peers de `@nx/next` devem ficar visíveis no workspace raiz e as
    dependências de runtime do app no manifest do web, sem faixas, override ou
