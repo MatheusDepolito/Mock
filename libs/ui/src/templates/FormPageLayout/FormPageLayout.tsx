@@ -31,7 +31,7 @@ export function FormPageLayout({
     <Container {...(ref !== undefined ? { ref } : {})} {...rest}>
       <div className="mx-auto flex max-w-screen-md flex-col gap-6 py-8">
         <div className="flex flex-col gap-2">
-          <Heading className="text-2xl font-medium text-content">
+          <Heading className="font-display text-2xl font-normal text-content">
             {title}
           </Heading>
           {description !== undefined ? (

@@ -18,7 +18,8 @@ const SECTIONS: ReadonlyArray<{ group: TokenGroup; title: string }> = [
   { group: 'radius', title: 'Raios' },
   { group: 'shadow', title: 'Sombras' },
   { group: 'breakpoint', title: 'Pontos de quebra' },
-  { group: 'font', title: 'Família de fonte' },
+  { group: 'font', title: 'Famílias de fonte' },
+  { group: 'text', title: 'Escala tipográfica' },
 ];
 
 const BOX = 'inline-block h-10 w-24 border border-border';
@@ -34,9 +35,19 @@ function Sample({ token }: { token: ThemeToken }): ReactNode {
     shadow: { boxShadow: variable },
     breakpoint: null,
     font: { fontFamily: variable },
+    text: token.name.endsWith('--line-height')
+      ? { lineHeight: variable }
+      : { fontSize: variable },
   };
   const style = styles[token.group];
   if (style === null) return <span aria-hidden="true">—</span>;
+  if (token.group === 'text') {
+    return (
+      <span className={sampleClass} style={style}>
+        Aa Bb Cc 123
+      </span>
+    );
+  }
   if (token.group === 'font') {
     return (
       <span className={cx('text-lg', sampleClass)} style={style}>

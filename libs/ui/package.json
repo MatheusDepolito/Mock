@@ -71,6 +71,8 @@
     "react-dom": ">=19.0.0 <20"
   },
   "devDependencies": {
+    "@fontsource/cal-sans": "5.3.0",
+    "@fontsource/inter": "5.3.0",
     "@storybook/addon-a11y": "10.6.3",
     "@storybook/react-vite": "10.6.3",
     "@tailwindcss/vite": "4.3.3",

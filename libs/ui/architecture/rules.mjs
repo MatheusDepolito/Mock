@@ -48,6 +48,8 @@ export const TOKEN_MARKERS = [
   '--radius-',
   '--shadow-',
   '--font-sans',
+  '--font-display',
+  '--text-',
 ];
 
 /** Deepest directory level (src = 1) whose relative imports ESLint checks exactly. */
@@ -172,10 +174,11 @@ const RADIUS_SIDES = 't|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee';
 
 /**
  * Utilities that the theme reset (`--color-*`, `--shadow-*`, `--radius-*`,
- * `--blur-*`: ADR 010) makes Tailwind NOT generate, so using them fails silently
+ * `--blur-*`, `--text-*`: ADR 010) makes Tailwind NOT generate, so using them fails silently
  * (no style at all). The list was fixed from a real compilation: besides the
  * default palette and `black`/`white`, it covers every default shadow (box,
- * inset, drop and text), blur and radius step that is no longer generated.
+ * inset, drop and text), blur, radius and text size step that is no longer
+ * generated.
  * Blur is switched off, so arbitrary blur values are rejected too (Tailwind
  * would generate them); only `blur-none` and `backdrop-blur-none` pass.
  */
@@ -215,6 +218,7 @@ const BLOCKED_UTILITY_PATTERNS = [
     'bare-blur-class',
     /(?<=[\s:])blur(?=[\s"'`])|(?<=["'`])blur(?=\s)/g,
   ],
+  ['default-text-size-class', /(?<![\w-])text-[789]xl(?![\w-])/g],
   [
     'default-radius-class',
     new RegExp(

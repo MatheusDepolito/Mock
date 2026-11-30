@@ -134,6 +134,8 @@ export const TOKEN_MARKERS = [
   ['--', 'radius-'],
   ['--', 'shadow-'],
   ['--', 'font-sans'],
+  ['--', 'font-display'],
+  ['--', 'text-'],
 ].map((fragments) => fragments.join(''));
 
 const TAILWIND_CONFIG = /^tailwind\.config\./;

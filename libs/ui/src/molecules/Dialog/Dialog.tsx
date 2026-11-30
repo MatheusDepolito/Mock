@@ -59,7 +59,7 @@ export function Dialog({
           >
             <Icon icon={IconX} size="md" />
           </button>
-          <DialogTitle className="pr-8 text-lg font-medium text-content">
+          <DialogTitle className="pr-8 font-display text-lg font-normal text-content">
             {title}
           </DialogTitle>
           {description !== undefined ? (

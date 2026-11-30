@@ -1,5 +1,5 @@
 export type TokenGroup =
-  'color' | 'spacing' | 'radius' | 'shadow' | 'breakpoint' | 'font';
+  'color' | 'spacing' | 'radius' | 'shadow' | 'breakpoint' | 'font' | 'text';
 
 export interface ThemeToken {
   /** Custom property name, e.g. `--color-primary`. */
@@ -32,6 +32,7 @@ const GROUPS: ReadonlyArray<readonly [string, TokenGroup]> = [
   ['--shadow-', 'shadow'],
   ['--breakpoint-', 'breakpoint'],
   ['--font-', 'font'],
+  ['--text-', 'text'],
 ];
 
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');

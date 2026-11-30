@@ -1,8 +1,9 @@
-// Inter is served by the app itself; the font stack token of `libs/ui` names it.
+// The app serves its own fonts; the font tokens of `libs/ui` name them.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
+import '@fontsource/cal-sans/400.css';
 import '@mockp/ui/styles.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';

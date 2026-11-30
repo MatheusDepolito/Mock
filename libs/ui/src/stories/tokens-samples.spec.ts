@@ -10,10 +10,10 @@ const tokens = parseThemeTokens(
 
 describe('SAMPLE_CLASSES', () => {
   const sampled = tokens.filter((t) =>
-    ['color', 'radius', 'shadow', 'font'].includes(t.group),
+    ['color', 'radius', 'shadow', 'font', 'text'].includes(t.group),
   );
 
-  it('has a utility for every color, radius, shadow and font token', () => {
+  it('has a utility for every color, radius, shadow, font and text token', () => {
     expect(sampled.filter((t) => SAMPLE_CLASSES[t.name] === undefined)).toEqual(
       [],
     );

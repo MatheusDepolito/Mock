@@ -152,6 +152,7 @@ describe('tokens.css — contract of semantic names (D2, D2b, D3, D4)', () => {
   it('resets the Tailwind defaults so the theme is a closed list', () => {
     for (const reset of [
       '--color-*',
+      '--text-*',
       '--radius-*',
       '--shadow-*',
       '--inset-shadow-*',
@@ -166,12 +167,43 @@ describe('tokens.css — contract of semantic names (D2, D2b, D3, D4)', () => {
     }
   });
 
-  it('defines only --font-sans as the font token (D18)', () => {
+  it('defines only the text and display font tokens (D18)', () => {
     expect(
       [...theme.keys()].filter(
         (name) => name.startsWith('--font-') && name !== '--font-*',
       ),
-    ).toEqual(['--font-sans']);
+    ).toEqual(['--font-sans', '--font-display']);
+    expect(theme.get('--font-display')).toBe(
+      "'Cal Sans', ui-sans-serif, system-ui, sans-serif",
+    );
+  });
+
+  it('defines a closed type scale, each size with its line height', () => {
+    /** `[size, line height]` in px, at the 16px root. */
+    const SCALE = {
+      xs: [12, 16],
+      sm: [14, 20],
+      base: [16, 24],
+      lg: [18, 28],
+      xl: [20, 28],
+      '2xl': [24, 32],
+      '3xl': [28, 36],
+      '4xl': [32, 40],
+      '5xl': [36, 44],
+      '6xl': [40, 48],
+    };
+    const expected = Object.entries(SCALE).flatMap(([name, [size, line]]) => [
+      [`--text-${name}`, `${Number(size) / 16}rem`],
+      [
+        `--text-${name}--line-height`,
+        `calc(${Number(line) / 16} / ${Number(size) / 16})`,
+      ],
+    ]);
+    expect(
+      [...theme].filter(
+        ([name]) => name.startsWith('--text-') && !name.endsWith('*'),
+      ),
+    ).toEqual(expected);
   });
 });
 
