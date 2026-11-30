@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | Abertura documental concluída na subtarefa 7.0; as subtarefas técnicas posteriores permanecem `Pending`.                                       |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.2 `Completed`; matriz técnica confirmada na ADR 011; 7.3 a 7.11 permanecem `Pending`.                                                  |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2241,9 +2241,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefa 7.0 concluída; as subtarefas técnicas
-posteriores permanecem `Pending`, ainda serão planejadas e autorizadas
-individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.2 concluídas; as subtarefas
+7.3 a 7.11 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2256,9 +2255,103 @@ as quatro áreas de persona como layouts vazios.
   `feat/phase-7-web` foi criada anteriormente, de forma autorizada, no
   HEAD `88f825ebcb0e2912b5a8f27b97147feb47ecd0ca`. Esta subtarefa não
   autorizou nem iniciou scaffold, `apps/web`, código, dependências,
-  configuração, Docker, ADRs, staging ou commit. Todas as subtarefas
-  técnicas posteriores da Fase 7 permanecem `Pending`, ainda serão
-  planejadas e exigem autorização explícita e individual.
+  configuração, Docker, ADRs, staging ou commit.
+- **7.1 — Formalização do plano técnico**: `Completed`. Decomposição da
+  Fase 7 registrada neste roadmap; ADR 011 aberta como `Proposed` para
+  registrar as decisões condicionais da fundação do app web; referências
+  factuais mínimas sincronizadas no README e no `AGENTS.md`. Nenhum spike,
+  scaffold, `apps/web`, código, configuração executável, dependência,
+  Dockerfile, staging ou commit foi autorizado por esta subtarefa.
+- **7.2 — Spike de compatibilidade isolado**: `Completed`. Executado em
+  diretório descartável fora do repositório, com versões exatas e sem
+  override, `resolutions`, `--legacy-peer-deps`, troca de ferramenta ou
+  downgrade. Foram aprovados Node 24.18.0, TypeScript 6.0.3, React 19.3.1,
+  Next 16.4.6, Nx/`@nx/next` 23.2.0, Tailwind e
+  `@tailwindcss/postcss` 4.3.3 (PostCSS resolvido 8.5.34), TanStack Query
+  5.108.4 e Playwright 1.65.1. O fixture comprovou os targets Nx, typecheck,
+  teste, lint, build Turbopack standalone, consumo público de `@mockp/ui`,
+  `@mockp/api-client` e do protótipo `@mockp/config/client`, configuração
+  pública lida no servidor em runtime e serializada ao cliente sem segredo,
+  e smoke Chromium contra o standalone. O sync generator demonstrou que a
+  referência do web e das libs dependentes no `tsconfig.json` raiz é
+  necessária. Resultados, comandos, decisões e limites estão na ADR 011. O
+  diretório temporário foi removido ao final; nenhuma dependência ou arquivo
+  executável do repositório foi alterado.
+- **7.3 — Fundação atômica de `apps/web`**: `Pending`. Criar o workspace
+  Next.js mínimo com App Router e targets `serve`, `build`, `typecheck`,
+  `test` e lint; adicionar somente as dependências exatas aprovadas pelo
+  spike; atualizar `yarn.lock`; e, na mesma subtarefa, acrescentar o novo
+  workspace aos stages `build` e `runtime` dos Dockerfiles da API e do
+  worker e à sentinela do grafo. Validar os targets do web, `yarn validate`
+  e as imagens existentes; medir o impacto de tamanho e tempo. Ainda sem
+  health, `libs/ui`, áreas de persona ou Dockerfile do web.
+- **7.4 — Gate de consumo de `libs/api-client`**: `Pending`. Provar, em
+  checkout limpo e build de produção, a resolução pública normal do cliente
+  e de seus tipos. Se o risco conhecido do `dist` se confirmar, corrigir o
+  pacote em alteração isolada e sincronizar a ADR 009; sem deep import,
+  alias privado, DTO manual ou dependência de artefato preexistente na
+  máquina. Nenhuma feature do web nesta subtarefa.
+- **7.5 — Entrypoint `@mockp/config/client`**: `Pending`. Criar schema,
+  loader puro, erro tipado, exports e testes para somente a configuração
+  pública necessária ao web; integrar a URL base da API pela estratégia
+  aprovada na ADR 011; e adicionar guardas contra imports de
+  `@mockp/config/server` ou `@mockp/config/worker` no frontend. Nenhum
+  secret, token visual ou feature de health.
+- **7.6 — Fundação visual do web**: `Pending`. Configurar Tailwind via
+  PostCSS, consumir `@mockp/ui/styles.css`, declarar
+  `transpilePackages: ['@mockp/ui']`, carregar a fonte no consumidor e
+  criar metadata/layout raiz mínimos. Provar build com Server Components,
+  ausência de tokens definidos em `apps/web` e nenhuma mudança em
+  `libs/ui`.
+- **7.7 — Integração técnica de health**: `Pending`. Criar o provider do
+  TanStack Query, a factory do cliente com configuração client-safe, a
+  feature `health` e uma página fina que consulta
+  `GET /api/v1/health/ready` exclusivamente por `@mockp/api-client`.
+  Cobrir carregamento, sucesso, Problem Details `503` e falha de rede com
+  testes offline; executar separadamente a prova contra a API real, sem
+  tornar `yarn validate` dependente de Docker.
+- **7.8 — Áreas vazias por persona**: `Pending`. Criar `/customer`,
+  `/agent`, `/manager` e `/admin` com `layout.tsx` finos que compõem
+  `AppShell`, `AppHeader` e `SideNav`; manter os dados de menu e o estado
+  da rota em `apps/web`; implementar somente a fronteira Client Component
+  necessária para as props de função e o adaptador do link do Next. Testar
+  rotas, landmarks, item corrente, gaveta móvel e acessibilidade. Sem
+  autenticação, autorização ou lógica de negócio.
+- **7.9 — Smoke tests de navegador**: `Pending`. Adicionar Playwright na
+  versão e forma aprovadas pelo spike; cobrir a página técnica e as quatro
+  rotas com rede controlada na suíte padrão; manter o smoke contra API real
+  como execução explícita. A inclusão do target no `yarn validate` depende
+  da decisão registrada na ADR 011, não é implícita.
+- **7.10 — Dockerfile isolado do web**: `Pending`. Criar imagem multi-stage
+  com bases fixadas, output standalone, usuário não-root, sem
+  `node_modules` do host e sem rede em runtime; atualizar `.dockerignore` e
+  estender a guarda dos Dockerfiles sem enfraquecer a política da API e do
+  worker. Provar build, processo PID 1, usuário, inicialização e resposta
+  HTTP. Não alterar nem executar o profile Compose `full`, reservado à
+  Fase 9.
+- **7.11 — Validação integrada e fechamento**: `Pending`. Executar
+  `git diff --check`, `yarn validate`, targets específicos do web,
+  `nx serve web`, health contra API real, smoke de navegador e imagem web;
+  auditar imports server-only, tokens duplicados, secrets, GraphQL e lógica
+  de negócio. Somente com tudo verde: aceitar a ADR 011, marcar a Fase 7
+  `Completed` e sincronizar roadmap, README e `AGENTS.md`, mantendo as Fases
+  8 e 9 `Pending`.
+
+Regras comuns às subtarefas 7.2 a 7.11:
+
+- Cada subtarefa exige autorização explícita e individual; nenhuma autoriza
+  automaticamente a seguinte, staging, commit, branch, push ou publicação.
+- Um único agente escreve no worktree. Subagentes, quando trouxerem benefício
+  real, atuam em investigação ou revisão somente leitura e com escopo fechado.
+- Todas as alterações executáveis terminam com os checks específicos,
+  `git diff --check` e `yarn validate`; quando houver infraestrutura real no
+  escopo, também `yarn validate:infra`.
+- Parar sem workaround se houver incompatibilidade de peer com TypeScript 6,
+  React 19, Node 24, Next ou Tailwind; necessidade de override,
+  `resolutions`, `--legacy-peer-deps`, troca de ferramenta ou downgrade;
+  necessidade de alterar `libs/ui`; falha de resolução pública do
+  `api-client`; exposição de configuração server-only/secret; ou decisão
+  arquitetural não coberta pela ADR 011.
 
 **Entregáveis**:
 
