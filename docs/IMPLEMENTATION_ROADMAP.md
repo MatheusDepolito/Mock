@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.6 `Completed`; fundação visual do web criada; 7.7 a 7.11 e 7.10.1 permanecem `Pending`.                                                |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.7 `Completed`; readiness da API exibido pelo web; 7.8 a 7.11 e 7.10.1 permanecem `Pending`.                                            |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2240,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.6 concluídas; as subtarefas
-7.7 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.7 concluídas; as subtarefas
+7.8 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2366,13 +2366,28 @@ as quatro áreas de persona como layouts vazios.
   padrão e nenhuma URL do Google Fonts. `serve` e `start` responderam `200`
   em 3000. **Observações**: `next start` avisa que não é o modo suportado
   com `output: 'standalone'` (respondeu mesmo assim); `next dev` gerava `apps/web/AGENTS.md`; por decisão do responsável, a geração foi desativada com `agentRules: false`, coberta por teste, e o `serve` deixou de criar o arquivo.
-- **7.7 — Integração técnica de health**: `Pending`. Criar o provider do
+- **7.7 — Integração técnica de health**: `Completed`. Criar o provider do
   TanStack Query, a factory do cliente com configuração client-safe, a
   feature `health` e uma página fina que consulta
   `GET /api/v1/health/ready` exclusivamente por `@mockp/api-client`.
   Cobrir carregamento, sucesso, Problem Details `503` e falha de rede com
   testes offline; executar separadamente a prova contra a API real, sem
   tornar `yarn validate` dependente de Docker.
+  **Resultado**: provider do TanStack Query com um `QueryClient` por
+  instância; a landing, ainda Server Component, passa o objeto de
+  `getPublicConfig()` à feature `features/health`, que consulta a rota só
+  por `@mockp/api-client`, sem retry, e mostra carregando, pronto, `503`
+  (com o `detail`) e falha de rede ou resposta inesperada. A landing passou
+  a exigir `WEB_API_BASE_URL` em runtime. Dependências de teste:
+  `jsdom` 30.1.3, `@testing-library/react` 16.3.3 e
+  `@testing-library/dom` 10.4.2; testes do web de 65 para 74.
+  **Dev server**: com o web importando as libs, o `next dev` (Turbopack)
+  respondeu `500`, pois a condição `development` aponta para fontes ESM de
+  pacotes declarados `commonjs`; `transpilePackages` não resolveu. Por
+  decisão do responsável, `serve` passou a usar `next dev --webpack`; o
+  `build` continua com Turbopack. **Prova** contra a API real no navegador:
+  pronto; `503` com `Redis is not ready.` (API reiniciada com Redis
+  inacessível); e falha de rede com a API encerrada.
 - **7.8 — Áreas vazias por persona**: `Pending`. Criar `/customer`,
   `/agent`, `/manager` e `/admin` com `layout.tsx` finos que compõem
   `AppShell`, `AppHeader` e `SideNav`; manter os dados de menu e o estado

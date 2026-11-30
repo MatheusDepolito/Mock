@@ -6,6 +6,7 @@ import '@fontsource/inter/700.css';
 import '@mockp/ui/styles.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { QueryProvider } from '../providers/query-provider';
 
 export const metadata: Metadata = {
   title: 'Mockp',
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className="bg-surface font-sans text-content">{children}</body>
+      <body className="bg-surface font-sans text-content">
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

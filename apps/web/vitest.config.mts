@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/web',
+  // The app tsconfig keeps `jsx: preserve` for Next; the tests need it compiled.
+  oxc: { jsx: { runtime: 'automatic' as const } },
   test: {
     name: 'web',
     watch: false,

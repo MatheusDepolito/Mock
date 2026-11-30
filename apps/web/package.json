@@ -20,7 +20,7 @@
       },
       "serve": {
         "options": {
-          "command": "next dev --port 3000"
+          "command": "next dev --port 3000 --webpack"
         }
       },
       "start": {
@@ -67,8 +67,11 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "jsdom": "30.1.3",
     "tailwindcss": "4.3.3"
   }
 }
