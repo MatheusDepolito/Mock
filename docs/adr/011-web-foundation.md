@@ -187,6 +187,10 @@ limitação operacional do harness, não um requisito do app.
    Depois de instalado o browser, a suíte é offline e sobe seu próprio
    standalone, sem Docker nem servidor pré-existente; porém o download
    hermético do Chromium é grande e a execução acrescentou cerca de 8 s.
+   Resultado da 7.9: `web:e2e` ficou fora do `yarn validate`, do `validate:nx`
+   e do hook; 11 testes em 9 a 11 s (cerca de 20 a 31 s com as dependências
+   do Nx), com 333 MiB de download do Chromium. O smoke contra a API real é o
+   target separado `web:e2e:api`.
 7. **D7 — build.** Manter `output: 'standalone'` e
    `outputFileTracingRoot` na raiz do workspace. O artefato gerou
    `apps/web/.next/standalone/apps/web/server.js`, iniciou com `node`, recebeu

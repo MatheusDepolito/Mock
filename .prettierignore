@@ -6,6 +6,9 @@ coverage/
 tmp/
 storybook-static/
 .next/
+test-results/
+playwright-report/
+blob-report/
 apps/web/next-env.d.ts
 *.log
 yarn.lock

@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.8 `Completed`; quatro áreas vazias por persona; 7.9 a 7.11 e 7.10.1 permanecem `Pending`.                                              |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.9 `Completed`; smoke tests de navegador; 7.10, 7.10.1 e 7.11 permanecem `Pending`.                                                     |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2240,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.8 concluídas; as subtarefas
-7.9 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.9 concluídas; as subtarefas
+7.10, 7.10.1 e 7.11 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2405,11 +2405,25 @@ as quatro áreas de persona como layouts vazios.
   contraste não é calculado). **Navegador** (`serve`): as 4 rotas com um
   `main`, uma navegação e o item corrente; a 375 px, a gaveta abriu e fechou
   ao tocar no link em `/customer`.
-- **7.9 — Smoke tests de navegador**: `Pending`. Adicionar Playwright na
+- **7.9 — Smoke tests de navegador**: `Completed`. Adicionar Playwright na
   versão e forma aprovadas pelo spike; cobrir a página técnica e as quatro
   rotas com rede controlada na suíte padrão; manter o smoke contra API real
   como execução explícita. A inclusão do target no `yarn validate` depende
   da decisão registrada na ADR 011, não é implícita.
+  **Resultado**: `web:e2e` (`cache: false`, depende do `build`, fora do
+  `yarn validate`) copia os assets para o standalone e sobe o `server.js` na
+  porta 3100, com a API simulada por `page.route`; qualquer outra requisição
+  externa falha o teste. Cobre os três estados da landing, as quatro áreas
+  (desktop e gaveta a 375 px) e axe no Chromium, com contraste. 11 testes,
+  verdes 2 vezes seguidas: 30,7 s com build e 19,9 s com cache (suíte em
+  11,3 s e 9,2 s). No build de produção há uma única requisição de readiness
+  por carregamento. `web:e2e:api` (API em 3333 e web em 3000, já no ar)
+  passou contra a API real. Pré-requisito: `playwright install chromium`
+  (Playwright 1.65.1; 333 MiB baixados, 745 MiB em disco).
+  **Observação**: saídas antigas do `next dev` (`apps/web/.next/dev`, para
+  onde o `next-env.d.ts` aponta) podem reprovar o `web:typecheck`, e o Nx
+  não as considera no cache; removê-las junto com o `next-env.d.ts`
+  resolveu.
 - **7.10 — Dockerfile isolado do web**: `Pending`. Criar imagem multi-stage
   com bases fixadas, output standalone, usuário não-root, sem
   `node_modules` do host e sem rede em runtime; atualizar `.dockerignore` e
