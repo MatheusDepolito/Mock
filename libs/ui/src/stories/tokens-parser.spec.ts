@@ -45,7 +45,7 @@ describe('parseThemeTokens (real tokens.css)', () => {
   it('resolves the internal scale references to literal values', () => {
     const primary = tokens.find((t) => t.name === '--color-primary');
     expect(primary?.value).toBe('var(--scale-brand-600)');
-    expect(primary?.resolved).toBe('hsl(210 80% 42%)');
+    expect(primary?.resolved).toBe('#b4513a');
     expect(
       tokens.find((t) => t.name === '--color-surface-raised')?.resolved,
     ).toBe('hsl(0 0% 100%)');

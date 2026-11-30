@@ -63,7 +63,8 @@ holds no interface text. Tests render every story with the portable stories API 
 
 Tokens are CSS, in the Tailwind `@theme` of `src/styles/tokens.css`. **Only the
 semantic names below are the contract with Figma** (Figma variables use the same
-names): the value may change, the name does not. The values are **provisional**.
+names): the value may change, the name does not. The colour values were approved on
+2026-11-30: coral brand (`primary` is step 600), warm greys and crimson `danger`.
 
 | Token                                                   | Tailwind utilities                             | Role                                                                          |
 | ------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -86,11 +87,13 @@ names): the value may change, the name does not. The values are **provisional**.
   `--scale-green-*` and `--scale-red-*` live on `:root`, outside `@theme`: they
   generate no utilities and their names are **not** part of the contract.
 - **Closed list.** Tailwind's default palette, radii, shadows (box, inset, drop and
-  text), breakpoints and font families are reset, so only utilities for the tokens
-  above exist (no `bg-blue-500`, `shadow-md`, `drop-shadow-lg`, `font-serif`…).
+  text), blurs, breakpoints and font families are reset, so only utilities for the
+  tokens above exist (no `bg-blue-500`, `shadow-md`, `drop-shadow-lg`, `font-serif`…).
+  There is no blur token: of the blur utilities only `blur-none` and
+  `backdrop-blur-none` exist.
 - **Text sizes are not part of the contract yet.** `text-sm`, `text-lg`… remain
   Tailwind's defaults and are provisional until Figma defines the typography.
-- **Contrast.** The provisional values meet WCAG AA (≥ 4.5:1) for the text pairs
+- **Contrast.** The values meet WCAG AA (≥ 4.5:1) for the text pairs
   checked in `src/styles/tokens.spec.ts`. `--color-success` is `hsl(142 64% 30%)`
   (provisional); the first proposal (32%) was adjusted because it did not reach
   4.5:1 on `surface`.
@@ -198,7 +201,8 @@ domain types (ADR 003, ADR 010 D12). The rules live in one module,
 - **Utilities the closed theme does not generate** are rejected in non-spec `.ts`/`.tsx`
   files (they would fail silently, with no style at all): the default palette
   (`bg-blue-500`, `text-gray-700`…), `black`/`white` as colours, default `shadow-*`,
-  `inset-shadow-*`, `drop-shadow-*`, `text-shadow-*` and default `rounded-*` steps.
+  `inset-shadow-*`, `drop-shadow-*`, `text-shadow-*`, default `rounded-*` steps and
+  every `blur`/`backdrop-blur` utility but `*-none` (arbitrary values included).
 - **Tests** (`architecture/architecture.spec.mjs`, part of `yarn validate`): the same
   rules with positive and negative fixtures, including dynamic `import()` and
   `require()` (which `no-restricted-imports` cannot see); a scan of `src` for
