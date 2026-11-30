@@ -44,7 +44,7 @@ ela é a fonte de verdade do projeto.
   Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API, do worker e do web;
   `apps/web`, fundação mínima em Next.js (App Router, build standalone), com
   `@mockp/config/client`, a leitura server-side de `WEB_API_BASE_URL`, os
-  estilos de `libs/ui` via Tailwind e a fonte Inter local (porta 3000); a
+  estilos de `libs/ui` via Tailwind e as fontes locais Inter e Cal Sans (porta 3000); a
   landing mostra o readiness da API via TanStack Query e
   `@mockp/api-client` (exige `WEB_API_BASE_URL`); áreas vazias `/customer`,
   `/agent`, `/manager` e `/admin`, sem autenticação; smoke tests com

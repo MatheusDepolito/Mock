@@ -530,3 +530,26 @@ idêntico. Nenhuma condição de parada disparou.
   montagem de cada área.
 - Alterar o `tsconfig.json` raiz (D20), salvo necessidade demonstrada.
 - Alterar a ADR 003 ou qualquer outra ADR.
+
+## Adendo — padrão visual (2026-11-30)
+
+Aprovado pelo responsável pelo projeto em 2026-11-30 e aplicado na
+[entrega transversal](../IMPLEMENTATION_ROADMAP.md#entrega-transversal--padrão-visual).
+As decisões acima seguem válidas; mudam valores e o que está listado aqui.
+
+- **Valores aprovados** (deixam de ser provisórios, D3): marca coral (500
+  `#E2664C`), com `primary` na marca 600 e texto branco; cinzas quentes
+  (matiz 20); vermelho carmim (matiz 345) em `danger`; verde inalterado;
+  `shadow-card` na cor do texto. Nenhum nome mudou.
+- **Tokens novos**: `--font-display` (Cal Sans, somente títulos de página e
+  de seção, no peso 400, o único do pacote) e a escala fechada `--text-xs` a
+  `--text-6xl` (12 a 40 px), cada uma com altura de linha. O carregamento
+  das fontes segue com o consumidor (D18): `apps/web` e o preview do
+  Storybook importam os arquivos locais de `@fontsource`.
+- **Blur**: `--blur-*` e `--backdrop-blur-*` foram fechados, o que encerra o
+  risco registrado na 6.6; a guarda também barra valores arbitrários.
+- **Contraste**: o `tokens.spec.ts` passou a calcular sobre as cores
+  arredondadas a 8 bits, como o navegador as pinta; os limites 4,5:1 e 3:1
+  não mudaram.
+- **Segue em aberto**: o valor do token `border` como limite de controle;
+  nenhum token `border-strong` foi aprovado.
