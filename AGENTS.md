@@ -172,6 +172,17 @@ Regras permanentes do contrato OpenAPI
 - Sem override de peer, sem `--legacy-peer-deps`, sem troca de
   ferramenta e sem rebaixar o TypeScript.
 
+Regras permanentes da CI
+([ADR 012](docs/adr/012-continuous-integration.md)):
+
+- A `main` muda somente por pull request com o check `validate` verde.
+- As actions são referenciadas pelo SHA completo do commit.
+- O workflow não usa secrets e tem somente permissão de leitura.
+- `contract:generate` fica fora do pipeline.
+- Mudar o workflow ou o ruleset exige autorização explícita.
+- Falha no runner é condição de parada: nenhum teste ou regra é
+  enfraquecido.
+
 Os riscos residuais aceitos e seus gatilhos estão em
 [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).
 
@@ -191,7 +202,8 @@ Limites de escopo:
   executa `yarn validate` antes de qualquer commit. Isso é uma
   **proteção de desenvolvimento**, não um substituto de CI — o mesmo
   `yarn validate` deve ser rodado (ou seu equivalente) em qualquer
-  pipeline de CI que vier a ser configurado.
+  pipeline de CI, como o do GitHub Actions
+  ([ADR 012](docs/adr/012-continuous-integration.md)).
 - Não use `git commit --no-verify` para pular o hook, salvo autorização
   explícita e específica do responsável pelo projeto para aquele commit
   em particular.
