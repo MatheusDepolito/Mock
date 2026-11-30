@@ -2683,12 +2683,40 @@ local, como exige a seção 13 de
   árvore limpa ao final. É o primeiro `yarn validate` completo registrado
   em Linux. **Durações**: job em 2 min 9 s; passo `yarn validate` em 68 s
   (`yarn install --immutable` em 48 s).
-- **CI.2 — Ruleset e prova negativa**: `Pending`. **Pré-condição**: PR da
+- **CI.2 — Ruleset e prova negativa**: `Completed`. **Pré-condição**: PR da
   CI.1 mesclado pelo responsável e execução de push na `main` verde.
   **Escopo**: ruleset da `main` conforme a ADR 012 (D11), criado pelo
   responsável ou com autorização explícita, depois da primeira execução do
   check; um pull request com erro proposital. **Pronto quando**: esse pull
   request aparece bloqueado para merge e é depois fechado sem merge.
+  **Resultado**: pré-condição atendida: o
+  [pull request 2](https://github.com/MatheusDepolito/Mock/pull/2) foi
+  mesclado pelo responsável (`2ad93ca`) e a
+  [execução 46527305074](https://github.com/MatheusDepolito/Mock/actions/runs/46527305074)
+  do push na `main` ficou verde (job em 96 s;
+  `yarn install --immutable` em 23 s; passo `yarn validate` em 57 s). Com
+  autorização explícita, foi criado o
+  [ruleset 28433250](https://github.com/MatheusDepolito/Mock/rules/28433250)
+  (`main protection`, `active`, somente `refs/heads/main`), sem bypass
+  (`current_user_can_bypass: never`) e com quatro regras: `deletion`;
+  `non_fast_forward`; `pull_request` com 0 aprovações; e
+  `required_status_checks` com o check `validate` (app 15368) e branch
+  atualizada. O GitHub acrescentou valores padrão não enviados: os três
+  métodos de merge permitidos e
+  `require_extra_approval_for_unattributed_changes: true`, que, segundo a
+  documentação oficial, não tem efeito quando são exigidas 0 aprovações.
+  **Prova negativa**: o
+  [pull request 3](https://github.com/MatheusDepolito/Mock/pull/3) trouxe um
+  único arquivo mal formatado, no commit `cc17b97`, criado com
+  `--no-verify` por autorização do responsável somente para esse commit
+  (AGENTS.md, seção 7). Na
+  [execução 46527987207](https://github.com/MatheusDepolito/Mock/actions/runs/46527987207),
+  o check `validate` falhou no `format:check` desse arquivo, e o pull
+  request ficou `BLOCKED`, com a branch atualizada (0 commits atrás da
+  `main`). Ele foi fechado sem merge, a branch foi excluída (local e remota)
+  e a `main` seguiu em `2ad93ca`. Nenhum merge ou push direto na `main` foi
+  tentado: os bloqueios de push direto, force push e exclusão foram
+  conferidos somente pela leitura das regras.
 - **CI.3 — Medição e fechamento**: `Pending`. **Escopo**: medir as
   durações; revisar os riscos residuais de `host.docker.internal`,
   `contract:check` e Storybook; atualizar README.md, AGENTS.md e a nota da
