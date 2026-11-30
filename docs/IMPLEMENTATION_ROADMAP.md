@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.4 `Completed`; consumo de `libs/api-client` provado; 7.5 a 7.11 e 7.10.1 permanecem `Pending`.                                         |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.5 `Completed`; configuração client-safe criada; 7.6 a 7.11 e 7.10.1 permanecem `Pending`.                                              |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2240,8 +2240,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.4 concluídas; as subtarefas
-7.5 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.5 concluídas; as subtarefas
+7.6 a 7.11 e 7.10.1 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2323,12 +2323,29 @@ as quatro áreas de persona como layouts vazios.
   usando `createApiClient` e `ProblemDetails` por `@mockp/api-client`
   passou em `web:typecheck` e `web:build`; um path inexistente em
   `client.GET` falhou com `TS2345`. A cópia foi removida.
-- **7.5 — Entrypoint `@mockp/config/client`**: `Pending`. Criar schema,
+- **7.5 — Entrypoint `@mockp/config/client`**: `Completed`. Criar schema,
   loader puro, erro tipado, exports e testes para somente a configuração
   pública necessária ao web; integrar a URL base da API pela estratégia
   aprovada na ADR 011; e adicionar guardas contra imports de
   `@mockp/config/server` ou `@mockp/config/worker` no frontend. Nenhum
   secret, token visual ou feature de health.
+  **Resultado**: `loadClientConfig` puro (só `zod`) devolve
+  `{ apiBaseUrl }`, aceita apenas `http`/`https` sem credenciais, query ou
+  hash, remove a barra final e lança `ClientConfigError`. No web,
+  `server/public-config.ts` é o único módulo que lê o ambiente
+  (`WEB_API_BASE_URL`, sem padrão, depois de `connection()`); ESLint e um
+  teste permanente proíbem `@mockp/config/server` e `/worker`, caminhos
+  para `libs/config`, `NEXT_PUBLIC_*` e `process.env` fora dele
+  (`next.config.mjs` isento). Testes: `config` de 41 para 74, `web` de 1
+  para 48. **Build em checkout limpo**: com o web importando uma lib, o
+  `next build` falhou com `TS6305`, pois exige as declarações das libs
+  referenciadas, geradas pelo `typecheck` (o gate da 7.4 rodou o typecheck
+  antes e não expôs isso). Por decisão do responsável, `web:build` passou a
+  depender também de `typecheck`. **Prova** em cópia limpa: build sem a
+  variável; o mesmo `server.js` standalone mostrou duas URLs diferentes e,
+  sem a variável, respondeu `500` com `ClientConfigError`; um marcador
+  secreto em `DATABASE_URL` não apareceu no HTML nem em `.next/static`.
+  Nenhuma página versionada consome o módulo.
 - **7.6 — Fundação visual do web**: `Pending`. Configurar Tailwind via
   PostCSS, consumir `@mockp/ui/styles.css`, declarar
   `transpilePackages: ['@mockp/ui']`, carregar a fonte no consumidor e

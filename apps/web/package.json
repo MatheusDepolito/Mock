@@ -8,6 +8,10 @@
     "projectType": "application",
     "targets": {
       "build": {
+        "dependsOn": [
+          "^build",
+          "typecheck"
+        ],
         "options": {
           "env": {
             "NODE_ENV": "production"

@@ -7,7 +7,8 @@ export default defineConfig(() => ({
     name: 'web',
     watch: false,
     environment: 'node',
-    include: ['**/*.{test,spec}.{ts,tsx}'],
+    // `.mjs`: the architecture guard in `architecture/`.
+    include: ['**/*.{test,spec}.{ts,tsx,mjs}'],
     reporters: ['default'],
     coverage: {
       reportsDirectory: '../../coverage/apps/web',

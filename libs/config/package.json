@@ -4,6 +4,11 @@
   "private": true,
   "type": "commonjs",
   "exports": {
+    "./client": {
+      "types": "./src/client/index.ts",
+      "development": "./src/client/index.ts",
+      "default": "./dist/src/client/index.js"
+    },
     "./server": {
       "types": "./src/server/index.ts",
       "development": "./src/server/index.ts",

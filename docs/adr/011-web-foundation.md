@@ -166,7 +166,8 @@ limitação operacional do harness, não um requisito do app.
    valida-a e serializa somente o objeto público para um Client Component.
    Assim, a mesma imagem standalone aceitou duas URLs diferentes sem rebuild.
    `NEXT_PUBLIC_*` não é usado para a URL de runtime, pois seria congelado no
-   build. O nome final da variável pertence à 7.5.
+   build. O nome da variável, definido na 7.5, é
+   `WEB_API_BASE_URL`, sem valor padrão.
 4. **D4 — `api-client`.** Em checkout limpo, o entrypoint runtime não resolve
    antes do build porque `exports.default` aponta para `dist`. O target
    `web:build` resolveu isso corretamente ao executar `api-client:build` antes

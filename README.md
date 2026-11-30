@@ -6,9 +6,9 @@ corretoras.
 **Estado**: a **Fase 7 — App Next.js e áreas por persona** está
 `In Progress`; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
 `Pending`. A Fase 6 continua sendo a última fase concluída. As subtarefas
-7.0 a 7.4 concluíram a abertura, o planejamento, o spike isolado de
-compatibilidade, a fundação mínima de `apps/web` e o gate de consumo de
-`libs/api-client`.
+7.0 a 7.5 concluíram a abertura, o planejamento, o spike isolado de
+compatibilidade, a fundação mínima de `apps/web`, o gate de consumo de
+`libs/api-client` e a configuração client-safe.
 O status detalhado, por fase e subtarefa, e os riscos
 residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
@@ -47,7 +47,8 @@ ela é a fonte de verdade do projeto.
   `openapi-fetch` a partir do contrato OpenAPI versionado, com
   `contract:check` no `yarn validate`); infraestrutura local via Docker
   Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API e do worker;
-  `apps/web`, fundação mínima em Next.js (App Router, build standalone).
+  `apps/web`, fundação mínima em Next.js (App Router, build standalone), com
+  `@mockp/config/client` e a leitura server-side de `WEB_API_BASE_URL`.
 - **O que já existe**: `libs/ui`, com tokens e CSS exportados, componentes
   base, guardas arquiteturais, fronteiras de cliente e Storybook validado.
 - **O que ainda não existe**: consumo da API e de `libs/ui` pelo web,
