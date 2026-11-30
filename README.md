@@ -3,11 +3,13 @@
 Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
-O workspace Yarn/Nx, `libs/config` e o skeleton técnico da API NestJS
-(`apps/api`) já estão implementados (Fases 0 a 2, `Completed`). Ainda não
-existem Prisma, Docker/Docker Compose, PostGIS, Redis, worker ou
-frontend. Antes de qualquer novo scaffold ou implementação, leia a
-documentação abaixo — ela é a fonte de verdade do projeto.
+**Estado**: a **Fase 7 — App Next.js e áreas por persona** está
+`Completed`; as Fases 0 a 7 estão `Completed`, as Fases 8 e 9 `Pending`, e
+não há fase `In Progress`. O status detalhado, por fase e subtarefa, e os
+riscos residuais estão no
+[roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
+qualquer novo scaffold ou implementação, leia a documentação abaixo —
+ela é a fonte de verdade do projeto.
 
 ## Ordem de leitura recomendada
 
@@ -27,21 +29,31 @@ documentação abaixo — ela é a fonte de verdade do projeto.
 
 ## Estado atual
 
-- **Fase 0 — Fundação e revisão documental**: `Completed`. A revisão
-  documental foi aprovada pelo responsável pelo projeto.
-- **Fase 1 — Yarn 4 e Nx**: `Completed`. Aprovada tecnicamente pelo
-  responsável pelo projeto.
-- **Fase 2 — API NestJS (skeleton da API)**: `Completed`. Revisão
-  técnica aprovada pelo responsável pelo projeto. Esta fase autorizou
-  somente o skeleton técnico da API (`apps/api`) e `libs/config`
-  (entrypoint server-only) — sem persistência, sem worker, sem web, sem
-  autenticação e sem domínio de negócio.
-- **Fase corrente**: nenhuma fase está `In Progress` no momento. A
-  Fase 2 é a última `Completed`. A Fase 3 continua `Pending` e não foi
-  iniciada.
-- Repositório com workspace Yarn/Nx configurado e o skeleton técnico da
-  API NestJS implementado; ainda sem Next.js, Prisma, Docker ou libs de
-  produto além de `libs/config`.
+- **Última fase concluída**: Fase 7 — App Next.js e áreas por persona —
+  `Completed` (ADR 011 `Accepted`). Fases 0 a 7 `Completed`; Fases 8 e 9
+  `Pending`; nenhuma fase `In Progress`. A fonte única do status é o
+  [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
+  residuais aceitos, com seus gatilhos, estão em
+  [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).
+- **O que já existe**: workspace Yarn 4 + Nx; `apps/api` (NestJS, com
+  health checks, readiness real contra PostgreSQL/PostGIS e Redis,
+  Prisma e repositories por agregado); `apps/worker` e `libs/queue`
+  (BullMQ); `libs/config`; `libs/api-client` (tipos gerados e cliente
+  `openapi-fetch` a partir do contrato OpenAPI versionado, com
+  `contract:check` no `yarn validate`); infraestrutura local via Docker
+  Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API, do worker e do web;
+  `apps/web`, fundação mínima em Next.js (App Router, build standalone), com
+  `@mockp/config/client`, a leitura server-side de `WEB_API_BASE_URL`, os
+  estilos de `libs/ui` via Tailwind e a fonte Inter local (porta 3000); a
+  landing mostra o readiness da API via TanStack Query e
+  `@mockp/api-client` (exige `WEB_API_BASE_URL`); áreas vazias `/customer`,
+  `/agent`, `/manager` e `/admin`, sem autenticação; smoke tests com
+  Playwright por `yarn nx run web:e2e` (fora do `yarn validate`; exige o
+  Chromium do Playwright instalado).
+- **O que já existe**: `libs/ui`, com tokens e CSS exportados, componentes
+  base, guardas arquiteturais, fronteiras de cliente e Storybook validado.
+- **O que ainda não existe**: autenticação, domínio de
+  negócio exposto por HTTP e os adapters de Stripe e Mapbox.
 - Segue [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md),
   que define o status de cada fase (`Pending`, `In Progress`,
   `Completed`, `Blocked`).
@@ -59,6 +71,43 @@ executa `yarn validate` automaticamente antes de cada commit local —
 isso é uma proteção de desenvolvimento, não substitui CI. Em ambientes
 sem Git (ex.: imagens Docker), desabilite a instalação/execução dos
 hooks com `HUSKY=0` (ex.: `HUSKY=0 yarn install`).
+
+## Como rodar o web
+
+1. Defina `WEB_API_BASE_URL` no `.env` (veja `.env.example`; o valor local é
+   `http://localhost:3333`). Não há valor padrão: a variável é lida em tempo
+   de execução, enviada ao navegador (nunca coloque um segredo nela) e não é
+   exigida pelo build.
+2. Com PostgreSQL e Redis no ar (`docker compose up -d`) e o banco migrado,
+   construa e inicie a API:
+
+   ```sh
+   yarn nx run api:build
+   node dist/apps/api/src/main.js
+   ```
+
+3. Em outro terminal, inicie o web em `http://localhost:3000`:
+
+   ```sh
+   yarn nx serve web
+   ```
+
+Smoke tests de navegador (fora do `yarn validate`). Pré-requisito, uma vez:
+
+```sh
+yarn workspace web playwright install chromium
+```
+
+- `yarn nx run web:e2e` — offline: faz o build, sobe o standalone na porta
+  3100 e simula a API.
+- `yarn nx run web:e2e:api` — exige a API na 3333 e o web na 3000 já no ar.
+
+Imagem do web:
+
+```sh
+docker build -f apps/web/Dockerfile -t mockp-web .
+docker run --rm -p 3000:3000 -e WEB_API_BASE_URL=http://localhost:3333 mockp-web
+```
 
 ## Stack (planejada)
 

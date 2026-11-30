@@ -130,13 +130,22 @@ documentação:
 - `GET /api/v1/health/live` — confirma **somente que o processo está
   vivo** (não verifica nenhuma dependência externa).
 - `GET /api/v1/health/ready` — confirma que as **dependências
-  obrigatórias** da aplicação estão prontas. O que conta como
-  "dependência obrigatória" muda ao longo do roadmap: na Fase 2, antes
-  de existir qualquer infraestrutura externa, readiness verifica apenas
-  a inicialização da própria aplicação; a partir da Fase 3, passa a
-  verificar também PostgreSQL/PostGIS e Redis. Falha de qualquer
-  dependência retorna `503` com corpo em Problem Details e
-  `code: SERVICE_UNAVAILABLE`.
+  obrigatórias** da aplicação estão prontas. Da Fase 2 até a conclusão
+  da Tarefa 3.3 (inclusive), antes de existir qualquer verificação real
+  de infraestrutura externa, readiness verificava **somente** a
+  inicialização da própria aplicação — isso continuou valendo mesmo
+  depois que `PrismaModule`/`RedisModule` passaram a existir no código
+  (Tarefa 3.3), já que sua existência não implicava checagem de
+  readiness. **Desde a Tarefa 3.4** (`Completed`), readiness verifica de
+  verdade PostgreSQL/PostGIS (uma consulta `PostGIS_Version()` dentro de
+  uma transação com `set_config('statement_timeout', ..., true)`
+  parametrizado, via `PrismaService`) e Redis (`RedisService.ping()`).
+  Saudável, responde `200` com
+  `checks: { application: 'up', database: 'up', redis: 'up' }`. Falha de
+  qualquer dependência retorna `503` com corpo em Problem Details,
+  `code: SERVICE_UNAVAILABLE`, sem o campo `checks`, com `detail`
+  estático identificando qual dependência falhou. `GET /api/v1/health/live`
+  permanece independente de ambas as dependências em qualquer fase.
 - Swagger UI em `/docs`.
 - OpenAPI JSON em `/docs-json`.
 
@@ -284,6 +293,25 @@ Um único app Next.js contém quatro áreas, roteadas por segmento:
 Detalhamento e consequências em
 [ADR 003](adr/003-frontend-organization.md).
 
+> **Estado de implementação (Fase 6, `Completed`)**: `libs/ui` está
+> implementada como workspace ESM isolado, antes de `apps/web`. Ela
+> exporta os tokens e o CSS do Tailwind, componentes-base e templates
+> genéricos; as guardas de isolamento ESLint + teste permanente estão
+> ativas; as fronteiras de cliente (`'use client'`) dos módulos
+> interativos estão registradas e verificadas; e o build do Storybook faz
+> parte do fluxo de validação. A Fase 6 foi encerrada com a ADR 010
+> (`Accepted`). A correção de contraste do `Button secondary` e a revisão
+> de `blur-*`/`backdrop-blur-*` permanecem pendências documentais, sem
+> alterar esta arquitetura ou bloquear o fechamento.
+>
+> **Estado de implementação (Fase 7, `Completed`)**: `apps/web` é um app
+> Next.js com App Router e saída standalone. Consome o CSS e os componentes
+> de `libs/ui` e a API somente por `libs/api-client`, com TanStack Query; a
+> landing mostra o readiness da API, e as quatro áreas são layouts vazios,
+> sem autenticação. `serve` usa webpack e `build` usa Turbopack
+> ([ADR 011](adr/011-web-foundation.md)). Formulários (React Hook Form e
+> Zod), features de negócio e o padrão visual definitivo ainda não existem.
+
 ## 6. Contrato frontend/backend
 
 - DTOs e controllers do NestJS são a fonte de verdade do contrato de
@@ -303,6 +331,17 @@ Detalhamento e consequências em
 - O CI deve detectar drift: contrato (`openapi.json`) ou cliente gerado
   desatualizados em relação ao código-fonte da API falham o pipeline
   (targets `contract:generate` e `contract:check`, ver seção 13).
+
+> **Estado de implementação (Fase 5, `Completed`)**: o `openapi.json`
+> versionado está em `libs/api-client/openapi/openapi.json` e os tipos
+> gerados em `libs/api-client/src/generated/schema.d.ts`; o cliente
+> base tipado é o `createApiClient` (`openapi-fetch`) de
+> `libs/api-client`. O alvo `contract:generate` é uma execução manual
+> explícita que escreve os dois artefatos; o `contract:check` é
+> somente leitura. Os detalhes (serialização canônica, separação entre
+> os dois alvos) estão na
+> [ADR 009](adr/009-openapi-contract-and-api-client.md) (`Accepted`).
+> Nenhuma decisão desta seção é alterada por essa nota.
 
 ## 7. Autenticação (decisão, não implementação no skeleton)
 
@@ -369,11 +408,11 @@ constantes técnicas (ex.: nomes de filas, timeouts). **`libs/config` não
 contém design tokens** — cor, tipografia, espaçamento, radius, sombras e
 breakpoints são propriedade de `libs/ui` (ver seção 5).
 
-> **Estado de implementação**: `libs/config` foi criada na Fase 2
-> contendo somente o entrypoint server-only (`@mockp/config/server`),
-> consumido por `apps/api`, com validação de ambiente via Zod (ver
-> [ADR 005](adr/005-api-runtime.md)). O entrypoint client-safe é criado
-> somente na Fase 7, quando `apps/web` existir.
+> **Estado de implementação**: `libs/config` expõe
+> `@mockp/config/server` (Fase 2, ver [ADR 005](adr/005-api-runtime.md)),
+> `@mockp/config/worker` (Fase 4) e `@mockp/config/client` (Fase 7). O web
+> consome somente o entrypoint client-safe e lê `WEB_API_BASE_URL` no
+> servidor, em tempo de execução ([ADR 011](adr/011-web-foundation.md)).
 
 `libs/config` expõe **entrypoints separados**, para impedir que
 configuração sensível seja importada, mesmo por engano, pelo código do
@@ -402,9 +441,25 @@ frontend:
   (`.env.example`) contêm apenas nomes de variáveis, nunca valores
   reais.
 
-## 10. Modelo de dados inicial (núcleo revisado)
+## 10. Modelo de dados (núcleo multi-tenant)
 
-Entidades do baseline inicial:
+A modelagem de dados vigente — arquitetura-alvo desta seção — é a
+fundação multi-tenant definida pela
+[ADR 007](adr/007-multi-tenant-workspace-foundation.md) (`Accepted`),
+que supersede exclusivamente a modelagem de dados da ADR 006 (as
+decisões de infraestrutura local, Prisma/configuração e pipeline da
+ADR 006 continuam válidas e não são afetadas). A ADR 007 é a
+**especificação campo a campo** (tipos, defaults, unicidades,
+`onDelete`, `CHECK`s, índices) — esta seção resume o modelo, não o
+substitui.
+
+> **Estado de implementação**: `apps/api/prisma/schema.prisma`, a
+> migration inicial e o seed implementam as 15 entidades multi-tenant
+> desta seção (conforme a ADR 007) — Tarefa 3.2 `Completed`, validada
+> offline e em banco limpo (ver
+> [docs/IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md), Fase 3).
+
+Entidades do núcleo (15):
 
 - `User`
 - `Credential`
@@ -413,57 +468,178 @@ Entidades do baseline inicial:
 - `UserRole`
 - `CustomerProfile`
 - `AgentProfile`
+- `AgentLicense`
+- `Workspace`
+- `WorkspaceMembership`
+- `WorkspaceMembershipRole`
+- `WorkspaceAgent`
 - `Brokerage`
-- `BrokerageMembership`
 - `Property`
 - `Address`
 
 Nenhuma entidade fora desta lista faz parte do núcleo aprovado; qualquer
-adição exige revisão desta seção antes da implementação.
+adição exige revisão desta seção (e da ADR 007) antes da implementação.
 
 ### Relacionamentos e responsabilidades de cada entidade
 
-- **`User`** contém o e-mail canônico: normalizado (lowercase/trim) e
-  único.
+- **`User`** é global e **multi-workspace**: contém o e-mail canônico
+  (`citext`, normalizado e único) e pode participar de vários
+  `Workspace` simultaneamente, cada participação com seu próprio
+  `WorkspaceMembership`.
 - **`Credential`** referencia `User` em relação um-para-um e contém
   somente `passwordHash` e metadados de credencial (nunca a senha em
   texto plano, nunca exposta em DTOs de saída).
 - **`AuthIdentity`** representa provedores externos de identidade (ex.:
   Google) e possui unicidade composta por `provider` +
   `providerAccountId`.
-- **`Role`** e **`UserRole`** permitem múltiplos papéis por usuário —
-  `UserRole` é a tabela associativa entre `User` e `Role`.
-- **`BrokerageMembership`** liga `User` e `Brokerage` e registra o papel
-  do usuário dentro daquela corretora especificamente (distinto do papel
-  global em `UserRole`).
-- **`AgentProfile`** contém os atributos profissionais do corretor
-  (dados específicos de quem atua como `agent`, além dos dados básicos
-  de `User`).
-- **`Property`** pode se vincular a uma `Brokerage` e **deve** possuir
-  um agente responsável (`agent`).
-- **`Address`** pertence a um `Property` e contém a localização
-  geoespacial (PostGIS, SRID 4326).
+- **`Role`**/**`UserRole`**: catálogo **global**, reduzido a
+  `CUSTOMER` e `ADMIN` — `AGENT`/`MANAGER` deixaram de ser papéis
+  globais e passaram a ser **contextuais a um workspace**, via
+  `WorkspaceMembershipRole`.
+- **`CustomerProfile`**/**`AgentProfile`** são perfis globais 1:1 com
+  `User` (materializadores do papel, sem atributos de jornada além do
+  necessário). `AgentProfile` não guarda mais dados de licença
+  diretamente.
+- **`AgentLicense`** é 1:N a partir de `AgentProfile` — permite um
+  agente ter múltiplas licenças por país/jurisdição.
+- **`Workspace`** é a **fronteira de tenant**: `type`
+  `INDIVIDUAL` (agente independente, sem `Brokerage`) ou `BROKERAGE`
+  (corretora, com `Brokerage` associado). O dono (`ownerUserId`) tem
+  requisitos de papel específicos por tipo (ver ADR 007, seção
+  "Ownership") — `ownerUserId` concede só permissões de titularidade,
+  nunca substitui `WorkspaceMembership`/`WorkspaceMembershipRole`.
+- **`WorkspaceMembership`**/**`WorkspaceMembershipRole`** substituem
+  `BrokerageMembership` da ADR 006: ligam `User` a um `Workspace`,
+  com papéis cumulativos (`MANAGER`+`AGENT` no mesmo membership).
+- **`WorkspaceAgent`** representa a elegibilidade operacional de um
+  agente **dentro de um workspace específico** — identidade garantida
+  por FK composta a `WorkspaceMembership` e FK simples a
+  `AgentProfile`.
+- **`Brokerage`** é o **perfil exclusivo** do agregado `Workspace`
+  quando `type = BROKERAGE` (1:1, `workspaceId` único) — não é um
+  agregado próprio.
+- **`Property`** exige `workspaceId` e um `responsibleAgentUserId`
+  (FK composta para `WorkspaceAgent` do mesmo workspace) — nenhum
+  imóvel pode referenciar um agente de outro tenant.
+- **`Address`** pertence ao agregado `Property` (1:1, FK composta
+  garantindo o mesmo `workspaceId`), com estrutura internacional
+  (`addressLine1` obrigatório, `addressLine2`/`district` opcionais,
+  além de `countryCode`/`regionCode`/`locality`/`postalCode`) e contém
+  a localização geoespacial (PostGIS, SRID 4326).
 
 ### Repositories e agregados
 
 - Repositories são **orientados a agregado**, não um repository por
-  tabela Prisma (ver também seção 3). Exemplo de agregado: `Property` e
-  `Address` são manipulados por um único repository de `Property`.
+  tabela Prisma (ver também seção 3). Agregados do núcleo:
+  `UserRepository` (`User`+`Credential`+`AuthIdentity`+`UserRole`+
+  `CustomerProfile`+`AgentProfile`+`AgentLicense`), `WorkspaceRepository`
+  (`Workspace`+`WorkspaceMembership`+`WorkspaceMembershipRole`+
+  `WorkspaceAgent`+`Brokerage`, já que `Brokerage` é perfil exclusivo
+  do agregado `Workspace`) e `PropertyRepository` (`Property`+
+  `Address`, já que `Address` pertence ao agregado `Property`).
+- Toda operação **tenant-scoped** (que lê/escreve `Property`,
+  `Address` ou `WorkspaceAgent`) exige `workspaceId` explícito no
+  método do repository — nenhum método os lê/escreve sem esse
+  contexto.
 - Operações atômicas sobre tabelas relacionadas de um mesmo agregado
-  (ex.: criar `Property` já com seu `Address`) pertencem ao repository
-  desse agregado, garantindas dentro da mesma transação Prisma.
+  pertencem ao repository desse agregado, garantidas dentro da mesma
+  transação Prisma.
+
+> **Estado de implementação**: `UserRepository`, `WorkspaceRepository`
+> e `PropertyRepository` já existem no código. A Tarefa 3.3
+> (Fase 3, ver [docs/IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md))
+> está `Completed`, planejamento arquitetural concluído e aprovado
+> via [ADR 008](adr/008-runtime-persistence-and-repositories.md)
+> (`Accepted`). **As subtarefas 3.3.1 a 3.3.6 estão `Completed` e
+> aprovadas**: 3.3.1 (`RuntimeConfigModule`/`RedisModule`/
+> `RedisService` com testes offline), 3.3.2 (`PrismaModule`/
+> `PrismaService` com testes offline), 3.3.3 (composição offline do
+> `AppModule`, com prova de instância única de `PrismaService`/
+> `RedisService` no grafo Nest, ADR 008 §7.2/§8), 3.3.4 (harness de
+> infraestrutura real em `apps/api/test/infra/`, target
+> `api:test:integration:infra`, comando raiz `yarn validate:infra`,
+> ADR 008 §7.3/§7.5, com os primeiros testes reais contra
+> PostgreSQL/PostGIS e Redis), 3.3.5 (`UserRepository`/`UsersModule`,
+> `createWithCredential`/`createWithAuthIdentity`/`findById`/
+> `findByEmail`, ADR 008 §4.1) e 3.3.6 (`WorkspaceRepository`/
+> `WorkspacesModule`, `createIndividualWorkspace`/
+> `createBrokerageWorkspace` totalmente atômicos + `findById`, ADR 008
+> §4.2). **A subtarefa 3.3.7 está `Completed` e aprovada**:
+> `PropertyRepository`/`PropertiesModule` (`createProperty`/
+> `findByIdInWorkspace`/`updatePropertyStatus`, ADR 008 §4.3),
+> implementada e commitada isoladamente (`9e0a1dc`). **A subtarefa
+> 3.3.8 está `Completed` e aprovada**: validação integrada de ponta a
+> ponta sem nenhum achado (`yarn validate`/`yarn validate:infra`,
+> composição do `AppModule`, isolamento entre testes offline e reais,
+> regras de camada ADR 002, ausência de alterações no contrato
+> público) e este fechamento documental. Todos os repositories/módulos
+> já existem no código e já estão em `AppModule`. A conexão com Prisma
+> e Redis continua exclusivamente lazy nos testes offline; os testes
+> reais desde a 3.3.4 já exercitam PostgreSQL/PostGIS e Redis de
+> verdade contra o profile padrão do Compose. **168 testes unitários, 44
+> testes de integração offline e 52 testes de integração com
+> infraestrutura real confirmados ao final da 3.3.8.** **A Tarefa 3.4**
+> (readiness real e testes de falha das dependências) está **`Completed`
+> e aprovada tecnicamente**: `GET /api/v1/health/ready` passou a checar
+> PostgreSQL/PostGIS e Redis de verdade (ver seção 4), reaproveitando
+> `PrismaService`/`RedisService` sem alterar sua configuração
+> compartilhada — nenhum Repository de infraestrutura foi criado.
+> **180 testes unitários, 49 testes de integração offline e 53 testes
+> de integração com infraestrutura real confirmados ao final da 3.4**,
+> incluindo um teste real do `set_config` parametrizado e validação
+> operacional manual (parada/recuperação individual de `redis`/
+> `postgres`, com `503`/`200` e liveness `200` confirmados). Risco
+> residual aceito nesta tarefa: o timeout do probe não cancela
+> necessariamente uma tentativa física de conexão PostgreSQL ainda
+> pendente em uma falha extrema de rede; a configuração compartilhada do
+> `PrismaService` não foi alterada. **A Tarefa 3.5** (Dockerfile da API)
+> está **`Completed` e aprovada tecnicamente**:
+> [apps/api/Dockerfile](../apps/api/Dockerfile) multi-stage, conforme a
+> especificação de
+> [ADR 006](adr/006-persistence-and-local-infrastructure.md) ("Dockerfile
+> da API e Prisma") — usuário não-root, sem depender de
+> `node_modules`/arquivos do host, `CMD` iniciando somente
+> `node dist/apps/api/src/main.js`, sem migration automática no boot.
+> Validado com build real da imagem, inicialização da API a partir dela
+> com `GET /api/v1/health/live`/`GET /api/v1/health/ready` respondendo
+> `200` contra o `postgres`/`redis` locais já existentes, ausência de
+> `prisma.test.config.ts` e de qualquer fonte TypeScript não compilado
+> na imagem, e execução explícita e idempotente de
+> `yarn workspace api prisma migrate deploy --config prisma.migrate.config.ts`
+> dentro da imagem, exclusivamente contra `mockp_test`. **A Tarefa 3.6**
+> (validação integrada e fechamento documental) está **`Completed` e
+> aprovada tecnicamente**: checklist de ponta a ponta da Fase 3
+> aprovado sem nenhum item pendente, com provas novas desta rodada
+> (`postgres`/`redis` saudáveis sem reinício; imagem reconstruída a
+> partir da raiz com build reprodutível; container novo com
+> liveness/readiness `200`, usuário não-root e ausência de migration
+> automática reconfirmados; `migrate deploy`/seed idempotentes contra
+> `mockp_test`; índice GiST em `addresses.location` e as 15 tabelas da
+> ADR 007 confirmados via consulta direta) somadas a provas históricas
+> reaproveitadas, não repetidas (migration em banco limpo da Tarefa 3.2;
+> queda real de PostgreSQL/Redis da Tarefa 3.4). A ADR 006 registra um
+> catálogo histórico de 4 papéis globais, parte da modelagem superseded
+> pela ADR 007 — o seed atual, com 2 papéis (`CUSTOMER`/`ADMIN`), reflete
+> a ADR 007 e está correto; a ADR 006 não foi alterada, permanece
+> `Accepted`. **A Fase 3 está `Completed`** — ver
+> [docs/IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md).
 
 ### Decisões de modelagem
 
-- Identificadores primários: UUID.
+- Identificadores primários: UUIDv7 (`dbgenerated("uuidv7()")`, nativo
+  do PostgreSQL 18) em toda entidade com ID não determinístico — exceto
+  `Role.id`, catálogo versionado e determinístico, sem default, sempre
+  explícito (ver seed).
+- `citext` (extensão PostgreSQL) para `email`, `slug`, `licenseNumber`
+  e `jurisdictionCode` — comparação case-insensitive no banco.
 - Valores monetários: `Decimal` (nunca `float`/`double`).
 - Timestamps consistentes (`createdAt`/`updatedAt`) em todas as
-  entidades.
-- Localização geográfica via PostGIS, SRID 4326.
-- Índice GiST nas colunas geoespaciais.
-- E-mail normalizado (lowercase/trim) e único em `User`.
-- Seed mínimo e determinístico (mesma execução produz sempre o mesmo
-  estado inicial).
+  entidades, mais lifecycle explícito (`status` + timestamp de
+  transição + `version` para concorrência otimista) em `User`,
+  `Workspace`, `WorkspaceMembership`, `WorkspaceAgent` e `Property`.
+- Localização geográfica via PostGIS, SRID 4326, com índice GiST.
+- Seed mínimo e determinístico, reduzido ao catálogo `Role`
+  (`CUSTOMER`/`ADMIN`).
 
 ### Explicitamente fora do modelo inicial
 
@@ -536,9 +712,23 @@ adição exige revisão desta seção antes da implementação.
   containers no profile `full` do Docker Compose, reunindo Dockerfiles
   já validados isoladamente nas fases anteriores.
 
-> Nesta etapa apenas a decisão é documentada — nenhum Dockerfile ou
-> `docker-compose.yml` é criado ainda (ver
-> [docs/IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md)).
+> **Estado de implementação**: esta seção, escrita na Fase 0, originalmente
+> documentava só a decisão — na época, nenhum Dockerfile nem
+> `docker-compose.yml` existia ainda. Isso não é mais o estado atual:
+> `docker-compose.yml` (profile padrão, Tarefa 3.1) e
+> [apps/api/Dockerfile](../apps/api/Dockerfile) (Tarefa 3.5, ajustado
+> na 4.6-A para o grafo atual de workspaces) e
+> [apps/worker/Dockerfile](../apps/worker/Dockerfile) (Tarefa 4.6-B,
+> validado com build real, consumo real de `system.ping` no container
+> e `SIGTERM` real em Linux) já existem, criados e validados conforme
+> a política acima — cada um na fase em que sua aplicação foi
+> construída. [apps/web/Dockerfile](../apps/web/Dockerfile) (Fase 7) também
+> existe, com runtime só da saída standalone, validado com o app iniciando
+> pela imagem; desde a subtarefa 7.10.1, as imagens da API e do worker
+> instalam somente dependências de produção do respectivo serviço. A decisão
+> em si — Dockerfile por aplicação, criado e validado isoladamente na fase em
+> que a aplicação nasce, com a execução conjunta reservada para a Fase 9 —
+> permanece inalterada.
 
 ## 13. Estratégia de testes
 
@@ -568,17 +758,30 @@ targets Nx:
 - `typecheck`
 - `test`
 - `test:integration`
-- `contract:generate`
-- `contract:check`
+- `contract:check` (somente leitura; parte do `yarn validate`)
 - `build`
+- `ui:storybook:build` (build do Storybook de `libs/ui`, com cache)
+
+`contract:generate` existe como target Nx, mas é uma **execução manual
+explícita**: escreve o `openapi.json` e os tipos gerados versionados, e
+**não** faz parte de `yarn validate`, do hook nem de pipeline.
+
+> **Estado de implementação (web)**: os testes de componentes e as guardas
+> de `apps/web` rodam no `yarn validate`, assim como o `web:build`. O
+> Playwright fica fora dele: `web:e2e` (offline, sobre o standalone, exige o
+> Chromium instalado) e `web:e2e:api` (contra a API e o web já no ar) são
+> execuções explícitas.
 
 ### Comando `yarn validate` e proteção local via Husky
 
-`yarn validate` é o comando raiz que agrega essas validações: roda
+`yarn validate` é o comando raiz que agrega essas validações, incluindo o
+build cacheável do Storybook de `libs/ui`: roda
 `format:check`, o lint do workspace (incluindo arquivos de configuração
 na raiz, que não pertencem a nenhum projeto Nx) e, via `validate:nx`,
 os targets cacheáveis do Nx (`lint`, `typecheck`, `test` e `build` de
-todos os projetos, mais `api:test:integration`) — ver
+todos os projetos, mais `api:test:integration` e
+`worker:test:integration`) e os `contract:check`
+(`api` e `api-client`, somente leitura, sem cache) — ver
 `package.json` para os scripts exatos.
 
 Um hook `pre-commit` do Husky executa `yarn validate` automaticamente

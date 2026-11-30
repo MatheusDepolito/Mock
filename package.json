@@ -17,8 +17,11 @@
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "nx:report": "nx report",
-    "validate:nx": "nx run-many -t lint typecheck test build && nx run api:test:integration",
-    "validate": "yarn format:check && yarn lint && yarn validate:nx"
+    "contract:generate": "nx run api-client:contract:generate",
+    "contract:check": "nx run-many -t contract:check",
+    "validate:nx": "nx run-many -t db:validate db:generate lint typecheck test build contract:check storybook:build && nx run api:test:integration && nx run worker:test:integration",
+    "validate": "yarn format:check && yarn lint && yarn validate:nx",
+    "validate:infra": "nx run api:db:migrate:deploy:test && nx run api:db:seed:test && nx run api:test:integration:infra && nx run worker:test:integration:infra"
   },
   "dependencies": {
     "@nestjs/common": "11.2.3",
@@ -43,6 +46,7 @@
     "@nx/eslint": "23.2.0",
     "@nx/js": "23.2.0",
     "@nx/nest": "23.2.0",
+    "@nx/next": "23.2.0",
     "@nx/node": "23.2.0",
     "@nx/vite": "23.2.0",
     "@nx/vitest": "23.2.0",
@@ -56,8 +60,11 @@
     "eslint-config-prettier": "10.1.8",
     "husky": "9.1.7",
     "jsonc-eslint-parser": "2.4.2",
+    "next": "16.4.6",
     "nx": "23.2.0",
     "prettier": "3.9.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "supertest": "7.2.2",
     "tslib": "2.8.1",
     "typescript": "6.0.3",

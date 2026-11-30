@@ -8,8 +8,12 @@ import type { ServerConfig } from '@mockp/config/server';
 import { HealthModule } from '../health/health.module';
 import { ProblemDetailsFilter } from '../common/problem-details.filter';
 import { getRequestId } from '../common/request-id';
-
-export const SERVER_CONFIG = Symbol('SERVER_CONFIG');
+import { RuntimeConfigModule } from '../common/runtime-config.module';
+import { PrismaModule } from '../prisma/prisma.module';
+import { PropertiesModule } from '../properties/properties.module';
+import { RedisModule } from '../redis/redis.module';
+import { UsersModule } from '../users/users.module';
+import { WorkspacesModule } from '../workspaces/workspaces.module';
 
 const REDACTED_HEADER_PATHS = [
   'req.headers.authorization',
@@ -48,6 +52,10 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
+        // Global — provides SERVER_CONFIG application-wide from this
+        // same serverConfig, never re-reading process.env. See
+        // docs/adr/008-runtime-persistence-and-repositories.md (§2.1).
+        RuntimeConfigModule.forRoot(serverConfig),
         // The .env file (if any) is already loaded by main.ts/the test
         // harness, before loadServerConfig() runs — see
         // @mockp/config/server's loadEnvFile(). ConfigModule must not load
@@ -65,14 +73,38 @@ export class AppModule {
             limit: serverConfig.rateLimit.limit,
           },
         ]),
+        // Static, non-global (unlike RuntimeConfigModule above) — both
+        // imported directly here to register PrismaService's/
+        // RedisService's lifecycle (OnModuleDestroy) even though nothing
+        // consumes them yet (Tarefa 3.3.1 for Redis, 3.3.2 for Prisma).
+        // Neither import opens a connection: both stay exclusively lazy
+        // until a real consumer issues a query/command. See ADR 008
+        // §2.4.
+        PrismaModule,
+        RedisModule,
         HealthModule,
+        // First domain module (Tarefa 3.3.5) — declares/exports only
+        // UserRepository, no Controller. Imports PrismaModule itself
+        // (see users.module.ts); reuses the same PrismaService singleton
+        // already registered above, per the static-module semantics
+        // already proven by the 3.3.3 composition test.
+        UsersModule,
+        // Second domain module (Tarefa 3.3.6) — declares/exports only
+        // WorkspaceRepository, no Controller. Never imports UsersModule
+        // itself (see workspaces.module.ts) — precondition checks on
+        // User/AgentProfile go through PrismaService directly.
+        WorkspacesModule,
+        // Third domain module (Tarefa 3.3.7) — declares/exports only
+        // PropertyRepository, no Controller. Never imports
+        // UsersModule/WorkspacesModule itself (see properties.module.ts)
+        // — the WorkspaceAgent lock/check goes through PrismaService
+        // directly, inside PropertyRepository's own transaction.
+        PropertiesModule,
       ],
       providers: [
-        { provide: SERVER_CONFIG, useValue: serverConfig },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
       ],
-      exports: [SERVER_CONFIG],
     };
   }
 }

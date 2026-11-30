@@ -1,4 +1,4 @@
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import { Logger } from 'nestjs-pino';
 import type { DestinationStream } from 'pino';
@@ -16,6 +16,16 @@ export const TEST_SERVER_CONFIG: ServerConfig = {
   host: '127.0.0.1',
   logLevel: 'silent',
   corsAllowedOrigins: [ALLOWED_TEST_ORIGIN],
+  // Syntactically valid but never dialed: PrismaModule/PrismaService
+  // (Tarefa 3.3.2) and RedisModule/RedisService (Tarefa 3.3.1) both
+  // exist and are part of AppModule now, but both connect exclusively
+  // lazily — constructing either never opens a socket, and no test in
+  // this suite issues a Prisma query or calls RedisService.ping() — so
+  // this value never causes a real connection attempt. Every test in
+  // this suite proves the API boots and answers health checks with no
+  // PostgreSQL/Redis process reachable from these values.
+  databaseUrl: 'postgresql://mockp:mockp@localhost:5432/mockp_test',
+  redisUrl: 'redis://localhost:6379',
   rateLimit: { ttlMs: 60000, limit: 1000 },
 };
 
@@ -29,6 +39,19 @@ export interface CreateTestAppOptions {
    * needs the `/__test__/*` routes must opt in here.
    */
   includeTestingSupport?: boolean;
+  /**
+   * Overrides Nest providers on the compiled module graph before
+   * `.compile()` — e.g.
+   * `builder.overrideProvider(PrismaService).useValue(fake)`. Test-only
+   * hook; `AppModule.forRoot()` itself is never touched. Introduced for
+   * Tarefa 3.4 so HTTP tests of `/api/v1/health/ready` can replace
+   * `PrismaService`/`RedisService` with deterministic fakes and keep
+   * `api:test:integration` fully offline, instead of relying on those
+   * services' real (but lazy) connections never being dialed — which
+   * stops being true once readiness actually calls them. See
+   * docs/adr/008-runtime-persistence-and-repositories.md (§2.4).
+   */
+  overrideProviders?: (builder: TestingModuleBuilder) => TestingModuleBuilder;
 }
 
 export async function createTestApp(
@@ -43,7 +66,7 @@ export async function createTestApp(
     },
   };
 
-  const moduleRef = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [
       AppModule.forRoot(
         config,
@@ -51,7 +74,11 @@ export async function createTestApp(
       ),
       ...(options.includeTestingSupport ? [TestingModule] : []),
     ],
-  }).compile();
+  });
+
+  const moduleRef = await (
+    options.overrideProviders?.(builder) ?? builder
+  ).compile();
 
   const app = moduleRef.createNestApplication();
 

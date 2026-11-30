@@ -1,0 +1,97 @@
+{
+  "name": "web",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "web",
+    "sourceRoot": "apps/web",
+    "projectType": "application",
+    "targets": {
+      "build": {
+        "dependsOn": [
+          "^build",
+          "typecheck"
+        ],
+        "options": {
+          "env": {
+            "NODE_ENV": "production"
+          }
+        }
+      },
+      "serve": {
+        "options": {
+          "command": "next dev --port 3000 --webpack"
+        }
+      },
+      "start": {
+        "options": {
+          "command": "next start --port 3000",
+          "env": {
+            "NODE_ENV": "production"
+          }
+        }
+      },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "next typegen && tsc -b tsconfig.json",
+          "cwd": "apps/web"
+        }
+      },
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest run --config vitest.config.mts",
+          "cwd": "apps/web"
+        }
+      },
+      "e2e": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "command": "playwright test --config playwright.config.ts",
+          "cwd": "apps/web"
+        }
+      },
+      "e2e:api": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "playwright test --config playwright.api.config.ts",
+          "cwd": "apps/web"
+        }
+      },
+      "lint": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "eslint .",
+          "cwd": "apps/web"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@mockp/api-client": "workspace:*",
+    "@mockp/config": "workspace:*",
+    "@mockp/ui": "workspace:*",
+    "@tanstack/react-query": "5.108.4",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.12.1",
+    "jsdom": "30.1.3",
+    "tailwindcss": "4.3.3"
+  }
+}
