@@ -2365,8 +2365,7 @@ as quatro áreas de persona como layouts vazios.
   `@font-face` Inter servidos de `.next/static`, nenhuma classe da paleta
   padrão e nenhuma URL do Google Fonts. `serve` e `start` responderam `200`
   em 3000. **Observações**: `next start` avisa que não é o modo suportado
-  com `output: 'standalone'` (respondeu mesmo assim); `next dev` gera
-  `apps/web/AGENTS.md`, que não foi versionado.
+  com `output: 'standalone'` (respondeu mesmo assim); `next dev` gerava `apps/web/AGENTS.md`; por decisão do responsável, a geração foi desativada com `agentRules: false`, coberta por teste, e o `serve` deixou de criar o arquivo.
 - **7.7 — Integração técnica de health**: `Pending`. Criar o provider do
   TanStack Query, a factory do cliente com configuração client-safe, a
   feature `health` e uma página fina que consulta
