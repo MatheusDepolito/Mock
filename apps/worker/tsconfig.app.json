@@ -22,5 +22,13 @@
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
     "test/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../../libs/queue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/config/tsconfig.lib.json"
+    }
   ]
 }

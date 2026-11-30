@@ -5,6 +5,8 @@ dist/
 coverage/
 tmp/
 storybook-static/
+.next/
+apps/web/next-env.d.ts
 *.log
 yarn.lock
 

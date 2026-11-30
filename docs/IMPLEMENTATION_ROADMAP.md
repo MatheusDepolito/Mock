@@ -53,7 +53,7 @@ seção, abaixo.
 | [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                               | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                     | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)   | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.2 `Completed`; matriz técnica confirmada na ADR 011; 7.3 a 7.11 permanecem `Pending`.                                                  |
+| 7 — App Next.js e áreas por persona                                           | `In Progress` | 7.0 a 7.3 `Completed`; fundação de `apps/web` criada; 7.4 a 7.11 permanecem `Pending`.                                                         |
 | 8 — Adapters Stripe e Mapbox em sandbox                                       | `Pending`     | —                                                                                                                                              |
 | 9 — Validação integrada do skeleton                                           | `Pending`     | —                                                                                                                                              |
 
@@ -2241,8 +2241,8 @@ registra também.
 
 ## Fase 7 — App Next.js e áreas por persona
 
-**Status**: In Progress — subtarefas 7.0 a 7.2 concluídas; as subtarefas
-7.3 a 7.11 permanecem `Pending` e serão autorizadas individualmente.
+**Status**: In Progress — subtarefas 7.0 a 7.3 concluídas; as subtarefas
+7.4 a 7.11 permanecem `Pending` e serão autorizadas individualmente.
 
 **Objetivo**: ter o único app Next.js operacional, consumindo a API via
 cliente gerado e os componentes de `libs/ui` já criados na Fase 6, com
@@ -2277,7 +2277,7 @@ as quatro áreas de persona como layouts vazios.
   necessária. Resultados, comandos, decisões e limites estão na ADR 011. O
   diretório temporário foi removido ao final; nenhuma dependência ou arquivo
   executável do repositório foi alterado.
-- **7.3 — Fundação atômica de `apps/web`**: `Pending`. Criar o workspace
+- **7.3 — Fundação atômica de `apps/web`**: `Completed`. Criar o workspace
   Next.js mínimo com App Router e targets `serve`, `build`, `typecheck`,
   `test` e lint; adicionar somente as dependências exatas aprovadas pelo
   spike; atualizar `yarn.lock`; e, na mesma subtarefa, acrescentar o novo
@@ -2285,6 +2285,28 @@ as quatro áreas de persona como layouts vazios.
   worker e à sentinela do grafo. Validar os targets do web, `yarn validate`
   e as imagens existentes; medir o impacto de tamanho e tempo. Ainda sem
   health, `libs/ui`, áreas de persona ou Dockerfile do web.
+  **Resultado**: workspace `web` (Next.js 16.4.6, App Router,
+  `output: 'standalone'`), targets `serve`, `build` e `start` inferidos por
+  `@nx/next/plugin` e `typecheck`, `test` e `lint` explícitos; `.next/` e
+  `next-env.d.ts` ignorados por Git, Prettier e ESLint. O target `build`
+  fixa `NODE_ENV=production`: o `.env` da raiz, carregado pelo Nx, define
+  `development`, e com esse valor o `next build` falhou no prerender de
+  `/_global-error`. O timeout do bloco de integração com ESLint em
+  `libs/ui` passou a 30 s (falha por timeout sob carga paralela), sem mudar
+  asserções. **Provas**: `yarn install --immutable` sem diff e sem
+  `YN0060`; `web:build` gerou o `server.js` standalone, que respondeu `200`
+  em `/` quando iniciado com `node`; `run-many -t test --skip-nx-cache`
+  verde 2 vezes seguidas (7 projetos); integração da API com 84 testes em
+  17 arquivos. **Imagens `7.3-test`**: API 2.171.300.510 B e worker
+  2.170.620.547 B (~2,17 GB; +~476 MB, ~28%, sobre a `6.8-test`;
+  `node_modules` de 1.091 para 1.454 MiB, com `next` 213 MiB e `@next`
+  97 MiB); build da API em 153,0 s (111 s na `6.8-test`) e do worker, em
+  seguida e com cache compartilhado, em 18,1 s. API em contêiner: `live` e
+  `ready` `200`, usuário `node`, nenhuma menção a migration nos logs.
+  Worker: `Worker started`, usuário `node`, fila `system` sem job pendente,
+  nenhum job processado, `docker stop` (`SIGTERM`) em 498 ms com
+  `ExitCode=0`. Contêineres temporários removidos; `postgres` e `redis` não
+  foram parados nem recriados.
 - **7.4 — Gate de consumo de `libs/api-client`**: `Pending`. Provar, em
   checkout limpo e build de produção, a resolução pública normal do cliente
   e de seus tipos. Se o risco conhecido do `dist` se confirmar, corrigir o

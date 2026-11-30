@@ -72,6 +72,7 @@ describe('workspace discovery', () => {
   it('finds the current workspaces from the root package.json globs', () => {
     expect(discoverWorkspaces()).toEqual([
       'apps/api',
+      'apps/web',
       'apps/worker',
       'libs/api-client',
       'libs/config',

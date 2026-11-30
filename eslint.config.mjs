@@ -10,6 +10,7 @@ export default tseslint.config(
       '.nx/workspace-data/**',
       '**/dist/**',
       '**/storybook-static/**',
+      '**/.next/**',
       '**/coverage/**',
       '**/tmp/**',
       '**/*.log',

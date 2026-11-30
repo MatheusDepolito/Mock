@@ -6,8 +6,8 @@ corretoras.
 **Estado**: a **Fase 7 — App Next.js e áreas por persona** está
 `In Progress`; as Fases 0 a 6 estão `Completed` e as Fases 8 e 9
 `Pending`. A Fase 6 continua sendo a última fase concluída. As subtarefas
-7.0 a 7.2 concluíram a abertura, o planejamento e o spike isolado de
-compatibilidade da fase, sem implementação de `apps/web`.
+7.0 a 7.3 concluíram a abertura, o planejamento, o spike isolado de
+compatibilidade e a fundação mínima de `apps/web`.
 O status detalhado, por fase e subtarefa, e os riscos
 residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
@@ -45,12 +45,14 @@ ela é a fonte de verdade do projeto.
   (BullMQ); `libs/config`; `libs/api-client` (tipos gerados e cliente
   `openapi-fetch` a partir do contrato OpenAPI versionado, com
   `contract:check` no `yarn validate`); infraestrutura local via Docker
-  Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API e do worker.
+  Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API e do worker;
+  `apps/web`, fundação mínima em Next.js (App Router, build standalone).
 - **O que já existe**: `libs/ui`, com tokens e CSS exportados, componentes
   base, guardas arquiteturais, fronteiras de cliente e Storybook validado.
-- **O que ainda não existe**: `apps/web`, Next.js, autenticação, domínio
-  de negócio exposto por HTTP e os adapters de Stripe e Mapbox (fases
-  posteriores).
+- **O que ainda não existe**: consumo da API e de `libs/ui` pelo web,
+  áreas por persona e Dockerfile do web (subtarefas seguintes da Fase 7);
+  autenticação, domínio de negócio exposto por HTTP e os adapters de Stripe
+  e Mapbox.
 - Segue [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md),
   que define o status de cada fase (`Pending`, `In Progress`,
   `Completed`, `Blocked`).

@@ -679,7 +679,7 @@ describe('ESLint is wired to the shared rules', () => {
       ),
     ).toEqual([]);
   }, 30000);
-});
+}, 30000);
 
 describe('the guards themselves only read', () => {
   // Names are assembled from fragments, so this file never contains them.
