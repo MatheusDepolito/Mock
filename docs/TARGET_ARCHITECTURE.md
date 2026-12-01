@@ -799,11 +799,11 @@ ser desabilitada definindo a variável de ambiente `HUSKY=0` antes de
 > `yarn validate` em pull requests e no push da `main`, sem `.env`,
 > secrets ou Docker, e o job `validate-infra`, que roda
 > `yarn validate:infra` nos mesmos eventos, com `services` descartáveis de
-> PostgreSQL/PostGIS e Redis. O ruleset da `main` exige pull request e o
-> check `validate`; o `validate-infra` não é obrigatório. `web:e2e`, o
-> build das imagens e o deploy ficam fora. Detalhes na
+> PostgreSQL/PostGIS e Redis. O ruleset da `main` exige pull request e os
+> checks `validate` e `validate-infra`. `web:e2e`, o build das imagens e o
+> deploy ficam fora. Detalhes na
 > [ADR 012](adr/012-continuous-integration.md) (`Accepted`) e na
-> [ADR 013](adr/013-infrastructure-validation-in-ci.md) (`Proposed`).
+> [ADR 013](adr/013-infrastructure-validation-in-ci.md) (`Accepted`).
 > Nenhuma decisão desta seção é alterada por essa nota.
 
 ## 14. Observabilidade e operação
