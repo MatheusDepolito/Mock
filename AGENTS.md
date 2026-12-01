@@ -173,9 +173,11 @@ Regras permanentes do contrato OpenAPI
   ferramenta e sem rebaixar o TypeScript.
 
 Regras permanentes da CI
-([ADR 012](docs/adr/012-continuous-integration.md)):
+([ADR 012](docs/adr/012-continuous-integration.md),
+[ADR 013](docs/adr/013-infrastructure-validation-in-ci.md)):
 
-- A `main` muda somente por pull request com o check `validate` verde.
+- A `main` muda somente por pull request com os checks `validate` e
+  `validate-infra` verdes.
 - As actions são referenciadas pelo SHA completo do commit.
 - O workflow não usa secrets e tem somente permissão de leitura.
 - `contract:generate` fica fora do pipeline.

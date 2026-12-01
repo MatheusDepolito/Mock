@@ -2,11 +2,12 @@
 
 ## Status
 
-Proposed (aberta pela subtarefa INF.1)
+Accepted (aberta como `Proposed` pela subtarefa INF.1 e aceita no
+fechamento da entrega, subtarefa INF.2, em 2026-12-01)
 
 O status das subtarefas está na
 [entrega transversal de infraestrutura na CI](../IMPLEMENTATION_ROADMAP.md#entrega-transversal--infraestrutura-na-ci)
-do roadmap.
+do roadmap. Os resultados estão em [Resultado final](#resultado-final).
 
 Esta ADR substitui a decisão D5 da
 [ADR 012](012-continuous-integration.md) **somente** para o job de
@@ -77,7 +78,39 @@ Tudo em serviços descartáveis, destruídos ao fim do job:
 Vale a regra da ADR 012: a subtarefa para, a falha é reportada com as
 opções, e nenhum teste ou regra é enfraquecido.
 
+## Resultado final
+
+Registrado na subtarefa INF.2, sem reescrever o Contexto nem as decisões
+E1 a E6.
+
+### Prova no runner
+
+O `validate-infra` passou nas execuções
+[46629437841](https://github.com/MatheusDepolito/Mock/actions/runs/46629437841),
+[46630390671](https://github.com/MatheusDepolito/Mock/actions/runs/46630390671) e
+[46631861988](https://github.com/MatheusDepolito/Mock/actions/runs/46631861988),
+as duas últimas com 55 testes de infraestrutura da API e 2 do worker, como
+a primeira, e levou de 75 a 95 s. A tabela está na
+[entrega transversal de infraestrutura na CI](../IMPLEMENTATION_ROADMAP.md#entrega-transversal--infraestrutura-na-ci).
+
+### Ruleset
+
+A E6 valeu até a INF.2. Com autorização explícita, o
+[ruleset 28433250](https://github.com/MatheusDepolito/Mock/rules/28433250) passou a
+exigir também o check `validate-infra`, o que **amplia a D11** da ADR 012.
+Nada mais foi alterado nas regras.
+
+### Prova negativa
+
+No [pull request 8](https://github.com/MatheusDepolito/Mock/pull/8), com um teste de infraestrutura que
+falha de propósito, o `validate` ficou verde, o `validate-infra` falhou
+nesse teste
+([execução 46633489840](https://github.com/MatheusDepolito/Mock/actions/runs/46633489840))
+e o pull request ficou `BLOCKED`, com a branch atualizada. Ele foi fechado
+sem merge.
+
 ## Fora de escopo
 
-- mudança no ruleset ou nas configurações do GitHub;
+- outras mudanças no ruleset ou nas configurações do GitHub além da
+  registrada em [Ruleset](#ruleset);
 - `web:e2e`, build das imagens Docker e deploy.
