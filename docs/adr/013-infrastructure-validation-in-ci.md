@@ -10,8 +10,10 @@ do roadmap.
 
 Esta ADR substitui a decisão D5 da
 [ADR 012](012-continuous-integration.md) **somente** para o job de
-infraestrutura. Todo o restante da ADR 012 continua valendo, inclusive a
-D5 para o job `validate`.
+infraestrutura. Também **amplia a D2** da ADR 012, que descreve um
+workflow com o job `validate`: o mesmo workflow passa a ter um segundo
+job, `validate-infra`. Todo o restante da ADR 012 continua valendo,
+inclusive a D5 para o job `validate`.
 
 ## Contexto
 

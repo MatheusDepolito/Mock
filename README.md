@@ -75,7 +75,10 @@ hooks com `HUSKY=0` (ex.: `HUSKY=0 yarn install`).
 
 Na CI, o check `validate` roda em pull requests e no push da `main` e é
 obrigatório para o merge
-([ADR 012](docs/adr/012-continuous-integration.md)).
+([ADR 012](docs/adr/012-continuous-integration.md)). O job
+`validate-infra` roda `yarn validate:infra` nos mesmos eventos, com
+PostgreSQL/PostGIS e Redis descartáveis, e ainda não é obrigatório
+([ADR 013](docs/adr/013-infrastructure-validation-in-ci.md), `Proposed`).
 
 ## Como rodar o web
 
