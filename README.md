@@ -3,11 +3,11 @@
 Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
-**Estado**: a **Fase 7 — App Next.js e áreas por persona** está
-`Completed`; as Fases 0 a 7 estão `Completed`, as Fases 8 a 15 `Pending`
-(a Fase 8 está adiada pela
-[ADR 014](docs/adr/014-mvp-scope-and-phase-order.md)), e não há fase
-`In Progress`. O status detalhado, por fase e subtarefa, e os
+**Estado**: a **Fase 9 — Validação integrada do skeleton** está
+`In Progress`; as Fases 0 a 7 estão `Completed`, as Fases 8 e 10 a 15
+`Pending` (a Fase 8 está adiada pela
+[ADR 014](docs/adr/014-mvp-scope-and-phase-order.md)). O status detalhado,
+por fase e subtarefa, e os
 riscos residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
 qualquer novo scaffold ou implementação, leia a documentação abaixo —
@@ -31,9 +31,9 @@ ela é a fonte de verdade do projeto.
 
 ## Estado atual
 
-- **Última fase concluída**: Fase 7 — App Next.js e áreas por persona —
-  `Completed` (ADR 011 `Accepted`). Fases 0 a 7 `Completed`; Fases 8 a 15
-  `Pending`; nenhuma fase `In Progress`. A fonte única do status é o
+- **Fase corrente**: Fase 9 — Validação integrada do skeleton —
+  `In Progress`. Última fase concluída: Fase 7 (ADR 011 `Accepted`). Fases
+  0 a 7 `Completed`; Fases 8 e 10 a 15 `Pending`. A fonte única do status é o
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
   residuais aceitos, com seus gatilhos, estão em
   [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).
@@ -43,7 +43,8 @@ ela é a fonte de verdade do projeto.
   (BullMQ); `libs/config`; `libs/api-client` (tipos gerados e cliente
   `openapi-fetch` a partir do contrato OpenAPI versionado, com
   `contract:check` no `yarn validate`); infraestrutura local via Docker
-  Compose (PostgreSQL/PostGIS e Redis); Dockerfiles da API, do worker e do web;
+  Compose (PostgreSQL/PostGIS e Redis, e o sistema inteiro no profile
+  `full`); Dockerfiles da API, do worker e do web;
   `apps/web`, fundação mínima em Next.js (App Router, build standalone), com
   `@mockp/config/client`, a leitura server-side de `WEB_API_BASE_URL`, os
   estilos de `libs/ui` via Tailwind e as fontes locais Inter e Cal Sans (porta 3000); a
@@ -83,6 +84,39 @@ no push da `main`, e ambos são obrigatórios para o merge. O primeiro roda
 ([ADR 012](docs/adr/012-continuous-integration.md)); o segundo,
 `yarn validate:infra`, com PostgreSQL/PostGIS e Redis descartáveis
 ([ADR 013](docs/adr/013-infrastructure-validation-in-ci.md)).
+
+## Como rodar o sistema em containers
+
+O profile `full` do Docker Compose sobe PostgreSQL/PostGIS, Redis, a API, o
+worker e o web, sem depender do `.env`. As portas 3000, 3333, 5432 e 6379 de
+`127.0.0.1` precisam estar livres. Sem `--profile`, o Compose continua
+subindo só PostgreSQL e Redis.
+
+Subir (constrói as imagens, aplica as migrações e espera os health checks):
+
+```sh
+docker compose --profile full up -d --build --wait
+```
+
+Popular o banco (comando separado, depois de subir):
+
+```sh
+docker compose --profile seed run --build --rm seed
+```
+
+O web responde em `http://localhost:3000` e a API em
+`http://localhost:3333`.
+
+Derrubar, mantendo os dados:
+
+```sh
+docker compose --profile full --profile seed down
+```
+
+Os dados ficam nos mesmos volumes nomeados do profile padrão. Acrescentar
+`-v` ao `down` **apaga** esses volumes, inclusive o banco local de
+desenvolvimento. Para testar sem tocar neles, use outro projeto
+(`docker compose -p <nome> ...`) em todos os comandos.
 
 ## Como rodar o web
 

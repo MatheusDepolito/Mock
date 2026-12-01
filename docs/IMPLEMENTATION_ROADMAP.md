@@ -43,33 +43,33 @@ Regras de controle:
 
 ## Fase corrente
 
-**Fase 7 — App Next.js e áreas por persona**: `Completed`. As Fases 0 a 7
-estão `Completed` e as Fases 8 a 15 `Pending`; não há fase `In Progress`.
+**Fase 9 — Validação integrada do skeleton**: `In Progress`. As Fases 0 a 7
+estão `Completed`; as Fases 8 e 10 a 15 `Pending`.
 Esta seção é a **fonte única do status** das fases e
 subtarefas; `AGENTS.md` e `README.md` apenas apontam para cá. O detalhamento de cada fase está na sua própria
 seção, abaixo.
 
-| Fase                                                                           | Status      | Resumo                                                                                                                                         |
-| ------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [0 — Fundação e revisão documental](#fase-0--fundação-e-revisão-documental)    | `Completed` | Revisão documental aprovada pelo responsável.                                                                                                  |
-| [1 — Yarn 4 e Nx](#fase-1--yarn-4-e-nx-bootstrap-do-monorepo)                  | `Completed` | Workspace Yarn 4 + Nx.                                                                                                                         |
-| [2 — API NestJS](#fase-2--api-nestjs-skeleton-da-api)                          | `Completed` | Skeleton de `apps/api` e `libs/config`.                                                                                                        |
-| [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma)  | `Completed` | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
-| [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                                | `Completed` | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
-| [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                      | `Completed` | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
-| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)    | `Completed` | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
-| [7 — App Next.js e áreas por persona](#fase-7--app-nextjs-e-áreas-por-persona) | `Completed` | 7.0 a 7.11 (inclui 7.10.1) `Completed`; ADR 011 `Accepted`; `apps/web` com health, áreas vazias, smoke tests e imagem própria.                 |
-| 8 — Adapters Stripe e Mapbox em sandbox                                        | `Pending`   | Adiada pela ADR 014; não é pré-requisito da Fase 9.                                                                                            |
-| 9 — Validação integrada do skeleton                                            | `Pending`   | —                                                                                                                                              |
-| [10 — Autenticação](#fase-10--autenticação)                                    | `Pending`   | MVP.                                                                                                                                           |
-| [11 — Corretores e corretoras](#fase-11--corretores-e-corretoras)              | `Pending`   | MVP.                                                                                                                                           |
-| [12 — Imóveis](#fase-12--imóveis)                                              | `Pending`   | MVP.                                                                                                                                           |
-| [13 — Busca pública](#fase-13--busca-pública)                                  | `Pending`   | MVP.                                                                                                                                           |
-| [14 — Mapa](#fase-14--mapa)                                                    | `Pending`   | MVP.                                                                                                                                           |
-| [15 — Contatos](#fase-15--contatos)                                            | `Pending`   | MVP.                                                                                                                                           |
+| Fase                                                                            | Status        | Resumo                                                                                                                                         |
+| ------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [0 — Fundação e revisão documental](#fase-0--fundação-e-revisão-documental)     | `Completed`   | Revisão documental aprovada pelo responsável.                                                                                                  |
+| [1 — Yarn 4 e Nx](#fase-1--yarn-4-e-nx-bootstrap-do-monorepo)                   | `Completed`   | Workspace Yarn 4 + Nx.                                                                                                                         |
+| [2 — API NestJS](#fase-2--api-nestjs-skeleton-da-api)                           | `Completed`   | Skeleton de `apps/api` e `libs/config`.                                                                                                        |
+| [3 — Docker, PostGIS, Redis e Prisma](#fase-3--docker-postgis-redis-e-prisma)   | `Completed`   | Tarefas 3.0 a 3.6; ADR 006/007/008 `Accepted`; readiness real; Dockerfile da API.                                                              |
+| [4 — Worker e BullMQ](#fase-4--worker-e-bullmq)                                 | `Completed`   | Subtarefas 4.1 a 4.7; `libs/queue`, `apps/worker`, Dockerfile do worker.                                                                       |
+| [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                       | `Completed`   | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
+| [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)     | `Completed`   | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
+| [7 — App Next.js e áreas por persona](#fase-7--app-nextjs-e-áreas-por-persona)  | `Completed`   | 7.0 a 7.11 (inclui 7.10.1) `Completed`; ADR 011 `Accepted`; `apps/web` com health, áreas vazias, smoke tests e imagem própria.                 |
+| 8 — Adapters Stripe e Mapbox em sandbox                                         | `Pending`     | Adiada pela ADR 014; não é pré-requisito da Fase 9.                                                                                            |
+| [9 — Validação integrada do skeleton](#fase-9--validação-integrada-do-skeleton) | `In Progress` | 9.1 `Completed`; 9.2 e 9.3 `Pending`.                                                                                                          |
+| [10 — Autenticação](#fase-10--autenticação)                                     | `Pending`     | MVP.                                                                                                                                           |
+| [11 — Corretores e corretoras](#fase-11--corretores-e-corretoras)               | `Pending`     | MVP.                                                                                                                                           |
+| [12 — Imóveis](#fase-12--imóveis)                                               | `Pending`     | MVP.                                                                                                                                           |
+| [13 — Busca pública](#fase-13--busca-pública)                                   | `Pending`     | MVP.                                                                                                                                           |
+| [14 — Mapa](#fase-14--mapa)                                                     | `Pending`     | MVP.                                                                                                                                           |
+| [15 — Contatos](#fase-15--contatos)                                             | `Pending`     | MVP.                                                                                                                                           |
 
 Nenhuma fase futura pode ser iniciada sem autorização explícita: as Fases
-8 a 15 permanecem `Pending`. A Fase 7 está encerrada; a Fase 8 está adiada
+8 e 10 a 15 permanecem `Pending`. A Fase 7 está encerrada; a Fase 8 está adiada
 ([ADR 014](adr/014-mvp-scope-and-phase-order.md)), e cada fase só começa com
 autorização explícita; nenhuma subtarefa autoriza, por si só, commit, branch
 ou push.
@@ -108,6 +108,8 @@ exige autorização explícita.
 | Os SHAs das actions são atualizados manualmente, e o repositório não os exige (`sha_pinning_required: false`, `allowed_actions: all`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | CI, ADR 012; CI.3                           | Nova release de uma das actions ou aviso de descontinuação.                                                                                      |
 | A infraestrutura real roda na CI no check obrigatório `validate-infra`, mas as imagens dos `services` são referenciadas por tag (podem mudar sem alteração no repositório), e uma falha ao baixá-las ou iniciá-las bloqueia o merge. Revisto na INF.2.                                                                                                                                                                                                                                                                                                                                                                                                | CI, ADR 013; INF.1 e INF.2                  | Mudança de imagem no `docker-compose.yml` ou no workflow, falha do job sem mudança no repositório, Fase 8 ou mudança de persistência ou de fila. |
 | Numa execução local do `yarn validate:infra`, o teste de CAS do `PropertyRepository` falhou uma vez: o `updatedAt` da atualização veio 233 ms antes do da criação. Passou na segunda tentativa e na CI. Causa provável, **não comprovada**: a criação usa o relógio da aplicação (`@updatedAt`) e a atualização, o `now()` do banco, e o relógio do Windows pode divergir do da VM do Docker. Nada foi investigado nem alterado.                                                                                                                                                                                                                      | INF.1                                       | Nova ocorrência da falha ou próxima alteração autorizada do `PropertyRepository`.                                                                |
+| No profile `full`, a saúde do worker é a existência de um worker conectado à fila (D4): não distingue réplicas, então um container sem consumo aparece saudável se outro worker estiver conectado ao mesmo Redis.                                                                                                                                                                                                                                                                                                                                                                                                                                     | Fase 9, D4 e 9.1                            | Segunda réplica do worker, outro consumidor no mesmo Redis ou deploy fora do ambiente local.                                                     |
+| O profile `full` não entra na CI (D7): uma mudança nos Dockerfiles ou no `docker-compose.yml` pode quebrar a execução conjunta sem que os checks acusem.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Fase 9, D7 e 9.1                            | Mudança em Dockerfile ou no profile `full`, ou falha de execução conjunta observada.                                                             |
 
 ---
 
@@ -2601,7 +2603,7 @@ nenhuma jornada de negócio (checkout, pagamento, mapa de imóveis).
 
 ## Fase 9 — Validação integrada do skeleton
 
-**Status**: Pending
+**Status**: In Progress
 
 **Objetivo**: confirmar que o skeleton completo atende a todos os
 critérios de "primeira entrega" definidos em
@@ -2661,6 +2663,51 @@ da Fase 8 e não valida integrações externas.
 
 - Todos os itens acima verificados e registrados como concluídos antes
   de qualquer fase de implementação de jornadas de negócio ser iniciada.
+
+**Decisões aprovadas (2026-12-01)**:
+
+- **D1**: a propagação do `X-Request-Id` até a fila é provada por uma rota
+  que existe somente em teste, com fila real (9.2).
+- **D2**: o limite de requisições e os erros que exigiriam um endpoint de
+  negócio são comprovados pelos testes automáticos; nos containers,
+  verifica-se o observável.
+- **D3**: a migração roda automaticamente antes da API; o seed roda por
+  comando separado.
+- **D4**: a saúde do worker é a existência de um worker conectado à fila,
+  sem mudança no código.
+- **D5**: a verificação final é feita em uma cópia nova do repositório e em
+  um projeto Docker separado (9.3).
+- **D6**: a suíte padrão roda uma vez em um container sem rede (9.3).
+- **D7**: o profile `full` não entra na CI; registrado como risco.
+- **D8**: uma branch, um commit por subtarefa e um pull request no final.
+
+**Subtarefas** (cada uma exige autorização explícita e individual):
+
+| Subtarefa                                          | Status      |
+| -------------------------------------------------- | ----------- |
+| 9.1 — Abertura da fase e profile `full`            | `Completed` |
+| 9.2 — Identificador da requisição até a fila       | `Pending`   |
+| 9.3 — Verificação em ambiente limpo e encerramento | `Pending`   |
+
+**Registro da 9.1**:
+
+- `docker-compose.yml` ganhou o profile `full` (`migrate`, `api`, `worker` e
+  `web`) e o profile `seed` (`seed`, pelo estágio `build` do Dockerfile da
+  API, com usuário não-root). Sem `--profile`, sobem só `postgres` e
+  `redis`, que não mudaram. O profile não usa `env_file` nem depende do
+  `.env`; os valores são locais e não são segredos. Os containers se
+  alcançam pelo nome do serviço (sem `host.docker.internal`) e as portas são
+  publicadas somente em `127.0.0.1`.
+- Dockerfiles, código e dependências não mudaram.
+- Comprovado com o projeto Docker separado `mockp-fase9`: `up --build --wait`
+  com todos os serviços saudáveis e `migrate` com saída 0; seed com saída 0;
+  `live`, `ready` e web com 200; `web:e2e:api` contra os containers;
+  `system.ping` publicado do host e processado pelo worker com o mesmo
+  `jobId`; `ready` com 503 com o Redis parado e 200 depois; o script de saúde
+  do worker falha sem worker conectado; `api`, `worker`, `web` e `seed` com
+  UID 1000.
+- `yarn validate:infra` não foi executado na 9.1; fica para a 9.3, por
+  exceção autorizada.
 
 ---
 
