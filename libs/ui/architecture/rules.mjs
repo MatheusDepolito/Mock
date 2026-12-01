@@ -48,6 +48,8 @@ export const TOKEN_MARKERS = [
   '--radius-',
   '--shadow-',
   '--font-sans',
+  '--font-display',
+  '--text-',
 ];
 
 /** Deepest directory level (src = 1) whose relative imports ESLint checks exactly. */
@@ -171,11 +173,14 @@ const PALETTE_NAMES =
 const RADIUS_SIDES = 't|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee';
 
 /**
- * Utilities that the theme reset (`--color-*`, `--shadow-*`, `--radius-*`:
- * ADR 010, 6.3) makes Tailwind NOT generate, so using them fails silently
+ * Utilities that the theme reset (`--color-*`, `--shadow-*`, `--radius-*`,
+ * `--blur-*`, `--text-*`: ADR 010) makes Tailwind NOT generate, so using them fails silently
  * (no style at all). The list was fixed from a real compilation: besides the
  * default palette and `black`/`white`, it covers every default shadow (box,
- * inset, drop and text) and radius step that is no longer generated.
+ * inset, drop and text), blur, radius and text size step that is no longer
+ * generated.
+ * Blur is switched off, so arbitrary blur values are rejected too (Tailwind
+ * would generate them); only `blur-none` and `backdrop-blur-none` pass.
  */
 const BLOCKED_UTILITY_PATTERNS = [
   [
@@ -201,6 +206,19 @@ const BLOCKED_UTILITY_PATTERNS = [
     'default-text-shadow-class',
     /(?<![\w-])text-shadow-(?:2xs|xs|sm|md|lg)(?![\w-])/g,
   ],
+  [
+    'default-blur-class',
+    /(?<![\w-])(?:backdrop-)?blur-(?:xs|sm|md|lg|xl|2xl|3xl)(?![\w-])/g,
+  ],
+  ['arbitrary-blur-class', /(?<![\w-])(?:backdrop-)?blur-[[(]/g],
+  ['bare-backdrop-blur-class', /(?<![\w-])backdrop-blur(?![\w-])/g],
+  [
+    // `blur` alone is also a DOM event name (`'blur'`), so it only counts
+    // inside a class list: next to a space or after a variant.
+    'bare-blur-class',
+    /(?<=[\s:])blur(?=[\s"'`])|(?<=["'`])blur(?=\s)/g,
+  ],
+  ['default-text-size-class', /(?<![\w-])text-[789]xl(?![\w-])/g],
   [
     'default-radius-class',
     new RegExp(

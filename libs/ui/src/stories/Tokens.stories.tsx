@@ -18,7 +18,8 @@ const SECTIONS: ReadonlyArray<{ group: TokenGroup; title: string }> = [
   { group: 'radius', title: 'Raios' },
   { group: 'shadow', title: 'Sombras' },
   { group: 'breakpoint', title: 'Pontos de quebra' },
-  { group: 'font', title: 'Família de fonte' },
+  { group: 'font', title: 'Famílias de fonte' },
+  { group: 'text', title: 'Escala tipográfica' },
 ];
 
 const BOX = 'inline-block h-10 w-24 border border-border';
@@ -34,9 +35,19 @@ function Sample({ token }: { token: ThemeToken }): ReactNode {
     shadow: { boxShadow: variable },
     breakpoint: null,
     font: { fontFamily: variable },
+    text: token.name.endsWith('--line-height')
+      ? { lineHeight: variable }
+      : { fontSize: variable },
   };
   const style = styles[token.group];
   if (style === null) return <span aria-hidden="true">—</span>;
+  if (token.group === 'text') {
+    return (
+      <span className={sampleClass} style={style}>
+        Aa Bb Cc 123
+      </span>
+    );
+  }
   if (token.group === 'font') {
     return (
       <span className={cx('text-lg', sampleClass)} style={style}>
@@ -65,7 +76,7 @@ function TokensPage() {
   return (
     <main className="flex flex-col gap-10 font-sans text-base text-content">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium">Tokens de design</h1>
+        <h1 className="font-display text-2xl font-normal">Tokens de design</h1>
         <p className="max-w-2xl text-content-muted">
           Os tokens são propriedade de <code>libs/ui</code>, definidos em CSS no{' '}
           <code>@theme</code> do Tailwind. Esta página lê{' '}
@@ -78,7 +89,7 @@ function TokensPage() {
         if (rows.length === 0) return null;
         return (
           <section key={group} className="flex flex-col gap-3">
-            <h2 className="text-lg font-medium">{title}</h2>
+            <h2 className="font-display text-lg font-normal">{title}</h2>
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">{title}</caption>
               <thead>
@@ -114,7 +125,7 @@ function TokensPage() {
         );
       })}
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">
+        <h2 className="font-display text-lg font-normal">
           Contrato de nomes: token, utilitário e papel
         </h2>
         <p className="max-w-2xl text-content-muted">

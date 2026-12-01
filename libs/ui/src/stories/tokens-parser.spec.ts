@@ -38,14 +38,28 @@ describe('parseThemeTokens (real tokens.css)', () => {
       '--breakpoint-md',
       '--breakpoint-lg',
     ]);
-    expect(names('font')).toEqual(['--font-sans']);
+    expect(names('font')).toEqual(['--font-sans', '--font-display']);
+    expect(names('text')).toEqual(
+      [
+        'xs',
+        'sm',
+        'base',
+        'lg',
+        'xl',
+        '2xl',
+        '3xl',
+        '4xl',
+        '5xl',
+        '6xl',
+      ].flatMap((size) => [`--text-${size}`, `--text-${size}--line-height`]),
+    );
     expect(names('spacing')).toEqual(['--spacing']);
   });
 
   it('resolves the internal scale references to literal values', () => {
     const primary = tokens.find((t) => t.name === '--color-primary');
     expect(primary?.value).toBe('var(--scale-brand-600)');
-    expect(primary?.resolved).toBe('hsl(210 80% 42%)');
+    expect(primary?.resolved).toBe('#b4513a');
     expect(
       tokens.find((t) => t.name === '--color-surface-raised')?.resolved,
     ).toBe('hsl(0 0% 100%)');
@@ -90,7 +104,7 @@ describe('parseThemeTokens (malformed input fails loudly)', () => {
   });
 
   it('fails on an unknown token group, so the page gets updated', () => {
-    expect(() => parseThemeTokens('@theme { --text-big: 2rem; }')).toThrow(
+    expect(() => parseThemeTokens('@theme { --ease-big: linear; }')).toThrow(
       /unknown token group/,
     );
   });

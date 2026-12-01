@@ -63,35 +63,47 @@ holds no interface text. Tests render every story with the portable stories API 
 
 Tokens are CSS, in the Tailwind `@theme` of `src/styles/tokens.css`. **Only the
 semantic names below are the contract with Figma** (Figma variables use the same
-names): the value may change, the name does not. The values are **provisional**.
+names): the value may change, the name does not. The colour values were approved on
+2026-11-30: coral brand (`primary` is step 600), warm greys and crimson `danger`.
 
-| Token                                                   | Tailwind utilities                             | Role                                                                          |
-| ------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| `--color-primary`                                       | `bg-primary`, `text-primary`, `border-primary` | Brand / main action                                                           |
-| `--color-primary-foreground`                            | `text-primary-foreground`                      | Text and icons on `primary`                                                   |
-| `--color-surface`                                       | `bg-surface`                                   | Page background                                                               |
-| `--color-surface-raised`                                | `bg-surface-raised`                            | Cards, dialogs, raised areas                                                  |
-| `--color-content`                                       | `text-content`                                 | Main text                                                                     |
-| `--color-content-muted`                                 | `text-content-muted`                           | Secondary text                                                                |
-| `--color-border`                                        | `border-border`                                | Borders and dividers                                                          |
-| `--color-danger`                                        | `bg-danger`, `text-danger`                     | Errors, destructive actions                                                   |
-| `--color-success`                                       | `bg-success`, `text-success`                   | Success feedback                                                              |
-| `--spacing`                                             | `p-4`, `m-2`, `gap-3`…                         | Spacing base (`0.25rem`)                                                      |
-| `--radius-none`, `--radius-sm`, `--radius-md`           | `rounded-none`, `rounded-sm`, `rounded-md`     | Corner radius                                                                 |
-| `--shadow-card`                                         | `shadow-card`                                  | Card elevation                                                                |
-| `--breakpoint-sm`, `--breakpoint-md`, `--breakpoint-lg` | `sm:`, `md:`, `lg:`                            | `40rem`, `48rem`, `64rem`                                                     |
-| `--font-sans`                                           | `font-sans`                                    | Font stack (token and fallbacks only; loading the font is the consumer's job) |
+| Token                                                                | Tailwind utilities                                         | Role                                                                          |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `--color-primary`                                                    | `bg-primary`, `text-primary`, `border-primary`             | Brand / main action                                                           |
+| `--color-primary-foreground`                                         | `text-primary-foreground`                                  | Text and icons on `primary`                                                   |
+| `--color-surface`                                                    | `bg-surface`                                               | Page background                                                               |
+| `--color-surface-raised`                                             | `bg-surface-raised`                                        | Cards, dialogs, raised areas                                                  |
+| `--color-content`                                                    | `text-content`                                             | Main text                                                                     |
+| `--color-content-muted`                                              | `text-content-muted`                                       | Secondary text                                                                |
+| `--color-border`                                                     | `border-border`                                            | Borders and dividers                                                          |
+| `--color-danger`                                                     | `bg-danger`, `text-danger`                                 | Errors, destructive actions                                                   |
+| `--color-success`                                                    | `bg-success`, `text-success`                               | Success feedback                                                              |
+| `--spacing`                                                          | `p-4`, `m-2`, `gap-3`…                                     | Spacing base (`0.25rem`)                                                      |
+| `--radius-none`, `--radius-sm`, `--radius-md`                        | `rounded-none`, `rounded-sm`, `rounded-md`                 | Corner radius                                                                 |
+| `--shadow-card`                                                      | `shadow-card`                                              | Card elevation                                                                |
+| `--breakpoint-sm`, `--breakpoint-md`, `--breakpoint-lg`              | `sm:`, `md:`, `lg:`                                        | `40rem`, `48rem`, `64rem`                                                     |
+| `--font-sans`                                                        | `font-sans`                                                | Font stack (token and fallbacks only; loading the font is the consumer's job) |
+| `--font-display`                                                     | `font-display`                                             | Page and section titles only (Cal Sans, weight 400; the consumer loads it)    |
+| `--text-xs`, `--text-sm`, `--text-base`, `--text-lg`, `--text-xl`    | `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`    | Text sizes 12, 14, 16, 18, 20 px, each with its line height                   |
+| `--text-2xl`, `--text-3xl`, `--text-4xl`, `--text-5xl`, `--text-6xl` | `text-2xl`, `text-3xl`, `text-4xl`, `text-5xl`, `text-6xl` | Title sizes 24, 28, 32, 36, 40 px, each with its line height                  |
 
 - **The scales are internal.** `--scale-brand-*`, `--scale-neutral-*`,
   `--scale-green-*` and `--scale-red-*` live on `:root`, outside `@theme`: they
   generate no utilities and their names are **not** part of the contract.
 - **Closed list.** Tailwind's default palette, radii, shadows (box, inset, drop and
-  text), breakpoints and font families are reset, so only utilities for the tokens
-  above exist (no `bg-blue-500`, `shadow-md`, `drop-shadow-lg`, `font-serif`…).
-- **Text sizes are not part of the contract yet.** `text-sm`, `text-lg`… remain
-  Tailwind's defaults and are provisional until Figma defines the typography.
-- **Contrast.** The provisional values meet WCAG AA (≥ 4.5:1) for the text pairs
-  checked in `src/styles/tokens.spec.ts`. `--color-success` is `hsl(142 64% 30%)`
+  text), blurs, text sizes, breakpoints and font families are reset, so only utilities
+  for the tokens above exist (no `bg-blue-500`, `shadow-md`, `drop-shadow-lg`,
+  `font-serif`, `text-7xl`…).
+  There is no blur token: of the blur utilities only `blur-none` and
+  `backdrop-blur-none` exist.
+- **Typography.** Inter (`font-sans`) is the text font: body, buttons, labels,
+  alerts and menus. Cal Sans (`font-display`) is for page and section titles only,
+  with `font-normal`: it has a single weight, so a bolder one would be synthetic.
+  The type scale is closed, from `text-xs` (12 px) to `text-6xl` (40 px); each size
+  carries its line height (`--text-<size>--line-height`). The library loads no font
+  file: `apps/web` and the Storybook preview import them from `@fontsource`.
+- **Contrast.** The values meet WCAG AA (≥ 4.5:1) for the text pairs
+  checked in `src/styles/tokens.spec.ts` (on the 8-bit colours the browser paints).
+  `--color-success` is `hsl(142 64% 30%)`
   (provisional); the first proposal (32%) was adjusted because it did not reach
   4.5:1 on `surface`.
 
@@ -121,7 +133,7 @@ itself and add its own `@source` for the library, because Tailwind does not scan
 - **No interface text inside the library** (D17): labels, `aria-label` and messages
   come from props.
 - **Only token classes** (see the table above) plus structural Tailwind utilities
-  (spacing, flex/grid, display, size, `animate-*`). Default text sizes are provisional.
+  (spacing, flex/grid, display, size, `animate-*`).
 - **Tests:** Vitest + Testing Library + jest-dom, and `expect(await axe(container))
 .toHaveNoViolations()` (jest-axe) for every relevant variant. jsdom does not
   compute layout, so colour contrast is checked in `src/styles/tokens.spec.ts`.
@@ -198,7 +210,8 @@ domain types (ADR 003, ADR 010 D12). The rules live in one module,
 - **Utilities the closed theme does not generate** are rejected in non-spec `.ts`/`.tsx`
   files (they would fail silently, with no style at all): the default palette
   (`bg-blue-500`, `text-gray-700`…), `black`/`white` as colours, default `shadow-*`,
-  `inset-shadow-*`, `drop-shadow-*`, `text-shadow-*` and default `rounded-*` steps.
+  `inset-shadow-*`, `drop-shadow-*`, `text-shadow-*`, default `rounded-*` steps,
+  `text-7xl` to `text-9xl` and every `blur`/`backdrop-blur` utility but `*-none` (arbitrary values included).
 - **Tests** (`architecture/architecture.spec.mjs`, part of `yarn validate`): the same
   rules with positive and negative fixtures, including dynamic `import()` and
   `require()` (which `no-restricted-imports` cannot see); a scan of `src` for

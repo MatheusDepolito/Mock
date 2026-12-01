@@ -114,7 +114,7 @@ function listAllFiles(directory) {
 
 describe('design tokens stay in libs/ui (negative controls)', () => {
   it('covers every marker of the contract', () => {
-    expect(TOKEN_MARKERS).toHaveLength(7);
+    expect(TOKEN_MARKERS).toHaveLength(9);
   });
 
   it.each(TOKEN_MARKERS)('reports %s', (marker) => {

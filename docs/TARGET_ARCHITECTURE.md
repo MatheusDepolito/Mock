@@ -787,9 +787,9 @@ todos os projetos, mais `api:test:integration` e
 
 Um hook `pre-commit` do Husky executa `yarn validate` automaticamente
 antes de cada commit local. Isso é uma **proteção de desenvolvimento
-local**, não um substituto de CI: qualquer pipeline de CI configurado
-no futuro deve rodar `yarn validate` (ou os mesmos targets) de forma
-independente do hook. Em ambientes sem Git (ex.: imagens Docker, alguns
+local**, não um substituto de CI: o pipeline de CI (e qualquer outro
+que venha a existir) deve rodar `yarn validate` (ou os mesmos targets)
+de forma independente do hook. Em ambientes sem Git (ex.: imagens Docker, alguns
 runners de CI com checkout raso), a instalação/execução dos hooks pode
 ser desabilitada definindo a variável de ambiente `HUSKY=0` antes de
 `yarn install` (ex.: `HUSKY=0 yarn install`).

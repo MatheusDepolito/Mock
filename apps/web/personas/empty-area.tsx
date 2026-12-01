@@ -5,7 +5,9 @@ import { PERSONAS, type PersonaId } from './personas';
 export function EmptyArea({ persona }: { persona: PersonaId }) {
   return (
     <Container className="py-8">
-      <h1 className="font-medium">{PERSONAS[persona].title}</h1>
+      <h1 className="font-display text-3xl font-normal sm:text-4xl">
+        {PERSONAS[persona].title}
+      </h1>
       <p className="mt-2 text-content-muted">
         Ainda não há conteúdo nesta área.
       </p>

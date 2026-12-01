@@ -2754,3 +2754,49 @@ tiveram acerto de cache no `run-many` principal do Nx.
 - cada subtarefa exige autorização explícita e individual; nenhuma
   autoriza a seguinte;
 - a CI.1 só começa após aprovação explícita da ADR 012.
+
+## Entrega transversal — Padrão visual
+
+**Status**: `Completed`
+
+Esta entrega **não é uma fase**: não conta na regra de uma única fase
+`In Progress` e não muda o escopo, a numeração nem o status das Fases 8
+e 9. Os valores foram aprovados pelo responsável pelo projeto em
+2026-11-30 e estão no adendo da
+[ADR 010](adr/010-ui-foundation.md#adendo--padrão-visual-2026-11-30).
+
+**Subtarefas**:
+
+- **VIS.1 — Coral e Cal Sans**: `Completed`. **Escopo**: valores dos tokens
+  de `libs/ui`, blur desligado, token `--font-display`, escala tipográfica
+  fechada, fontes locais no web e no Storybook e `font-display` nos títulos,
+  sem mudar nomes de tokens, comportamento ou API de componentes. **Pronto
+  quando**: testes de `ui` e web, `ui:storybook:build` e `web:e2e` estão
+  verdes e o CSS gerado usa somente fontes locais. **Resultado**: commits
+  `ba507a7` (cores e blur) e `0c605ea` (tipografia); dependências novas, com
+  versão exata, `@fontsource/cal-sans` 5.3.0 (`apps/web` e `libs/ui`) e
+  `@fontsource/inter` 5.3.0 (`libs/ui`). A primeira medição parou a entrega:
+  `content`/`surface` deu 16,354 contra 16,41 esperado, porque o spec não
+  arredondava os canais; com autorização do responsável, o
+  `tokens.spec.ts` passou a calcular sobre as cores de 8 bits.
+
+**Medições** (locais, em 2026-11-30):
+
+| Prova                                  | Resultado                                                     |
+| -------------------------------------- | ------------------------------------------------------------- |
+| branco sobre `primary`                 | 5,03:1                                                        |
+| `primary` sobre `surface`              | 4,82:1                                                        |
+| branco sobre `danger`                  | 7,74:1                                                        |
+| `content` sobre `surface`              | 16,41:1                                                       |
+| `content-muted` sobre `surface`        | 5,80:1                                                        |
+| Testes de `ui`                         | 559 em 26 arquivos                                            |
+| Testes do web                          | 98 em 7 arquivos                                              |
+| `ui:storybook:build`                   | verde                                                         |
+| `web:e2e` (fora da CI)                 | 11 de 11, com o contraste avaliado pelo axe                   |
+| CSS do `web:build`                     | `@font-face` de Inter e Cal Sans locais, 0 URL remota, 0 blur |
+| Navegador, 1280 px e 375 px (Chromium) | `/`, `/customer` e Tokens sem rolagem horizontal da página    |
+
+**Títulos** (ajuste autorizado depois, commit `613bb8d`): os `h1` das
+páginas do web usam `text-3xl sm:text-4xl`, e os títulos da página
+"Tokens" do Storybook usam `font-display`. Provas após o ajuste: 559 testes
+de `ui`, 98 do web e `web:e2e` com 11 de 11.

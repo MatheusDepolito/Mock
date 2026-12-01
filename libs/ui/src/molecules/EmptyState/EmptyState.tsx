@@ -40,7 +40,9 @@ export function EmptyState({
       {...rest}
     >
       <Icon icon={icon} size="lg" className="text-content-muted" />
-      <Heading className="text-lg font-medium text-content">{title}</Heading>
+      <Heading className="font-display text-lg font-normal text-content">
+        {title}
+      </Heading>
       {description !== undefined ? (
         <p className="max-w-md text-base text-content-muted">{description}</p>
       ) : null}

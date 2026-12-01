@@ -49,7 +49,7 @@ const semanticColors = [...theme.keys()].filter(
   (name) => name.startsWith('--color-') && name !== '--color-*',
 );
 
-/** Resolves a semantic color to its literal `hsl(...)` value. */
+/** Resolves a semantic color to its literal `hsl(...)` or hex value. */
 function resolve(name: string): string {
   const value = theme.get(name);
   if (value === undefined) throw new Error(`missing token ${name}`);
@@ -92,10 +92,27 @@ function hslToRgb(hsl: string): [number, number, number] {
   return [r + m, g + m, b + m];
 }
 
-function luminance(hsl: string): number {
-  const [r, g, b] = hslToRgb(hsl).map((v) =>
-    v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
-  ) as [number, number, number];
+function toRgb(color: string): [number, number, number] {
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+  if (hex === null) return hslToRgb(color);
+  return hex.slice(1).map((v) => parseInt(v, 16) / 255) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+/** The 8-bit channel the browser paints, which is what the user sees. */
+const to8Bit = (channel: number) => Math.round(channel * 255) / 255;
+
+function luminance(color: string): number {
+  const [r, g, b] = toRgb(color)
+    .map(to8Bit)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [
+    number,
+    number,
+    number,
+  ];
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -135,11 +152,14 @@ describe('tokens.css — contract of semantic names (D2, D2b, D3, D4)', () => {
   it('resets the Tailwind defaults so the theme is a closed list', () => {
     for (const reset of [
       '--color-*',
+      '--text-*',
       '--radius-*',
       '--shadow-*',
       '--inset-shadow-*',
       '--drop-shadow-*',
       '--text-shadow-*',
+      '--blur-*',
+      '--backdrop-blur-*',
       '--breakpoint-*',
       '--font-*',
     ]) {
@@ -147,12 +167,43 @@ describe('tokens.css — contract of semantic names (D2, D2b, D3, D4)', () => {
     }
   });
 
-  it('defines only --font-sans as the font token (D18)', () => {
+  it('defines only the text and display font tokens (D18)', () => {
     expect(
       [...theme.keys()].filter(
         (name) => name.startsWith('--font-') && name !== '--font-*',
       ),
-    ).toEqual(['--font-sans']);
+    ).toEqual(['--font-sans', '--font-display']);
+    expect(theme.get('--font-display')).toBe(
+      "'Cal Sans', ui-sans-serif, system-ui, sans-serif",
+    );
+  });
+
+  it('defines a closed type scale, each size with its line height', () => {
+    /** `[size, line height]` in px, at the 16px root. */
+    const SCALE = {
+      xs: [12, 16],
+      sm: [14, 20],
+      base: [16, 24],
+      lg: [18, 28],
+      xl: [20, 28],
+      '2xl': [24, 32],
+      '3xl': [28, 36],
+      '4xl': [32, 40],
+      '5xl': [36, 44],
+      '6xl': [40, 48],
+    };
+    const expected = Object.entries(SCALE).flatMap(([name, [size, line]]) => [
+      [`--text-${name}`, `${Number(size) / 16}rem`],
+      [
+        `--text-${name}--line-height`,
+        `calc(${Number(line) / 16} / ${Number(size) / 16})`,
+      ],
+    ]);
+    expect(
+      [...theme].filter(
+        ([name]) => name.startsWith('--text-') && !name.endsWith('*'),
+      ),
+    ).toEqual(expected);
   });
 });
 
@@ -177,6 +228,19 @@ describe('tokens.css — WCAG AA contrast of the text pairs (>= 4.5:1)', () => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(
       MIN_CONTRAST,
     );
+  });
+});
+
+describe('tokens.css — measured contrast of the approved palette', () => {
+  // `toBeCloseTo(x, 1)` fails on a difference of 0.05 or more.
+  it.each([
+    ['--color-primary-foreground', '--color-primary', 5.03],
+    ['--color-primary', '--color-surface', 4.82],
+    ['--color-primary-foreground', '--color-danger', 7.74],
+    ['--color-content', '--color-surface', 16.41],
+    ['--color-content-muted', '--color-surface', 5.8],
+  ])('%s on %s is %f:1', (foreground, background, expected) => {
+    expect(contrast(foreground, background)).toBeCloseTo(expected, 1);
   });
 });
 

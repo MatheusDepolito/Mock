@@ -8,7 +8,9 @@ export default async function HomePage() {
 
   return (
     <Container as="main" className="py-16">
-      <h1 className="font-medium">{HOME_TITLE}</h1>
+      <h1 className="font-display text-3xl font-normal sm:text-4xl">
+        {HOME_TITLE}
+      </h1>
       <p className="mt-2 text-content-muted">{HOME_DESCRIPTION}</p>
       <div className="mt-6">
         <ApiReadiness config={config} />

@@ -2165,6 +2165,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/cal-sans@npm:5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/cal-sans@npm:5.3.0"
+  checksum: 10c0/18f56da8279eb1dc2434cb91ccacec040e0c25e9e72c29fb186df9d94e5a0b7852a1515d3a7eb409b4b60c3ca02ef137116760ea2fef6e3825c026023044634d
+  languageName: node
+  linkType: hard
+
 "@fontsource/inter@npm:5.3.0":
   version: 5.3.0
   resolution: "@fontsource/inter@npm:5.3.0"
@@ -2925,6 +2932,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mockp/ui@workspace:libs/ui"
   dependencies:
+    "@fontsource/cal-sans": "npm:5.3.0"
+    "@fontsource/inter": "npm:5.3.0"
     "@headlessui/react": "npm:2.2.10"
     "@storybook/addon-a11y": "npm:10.6.3"
     "@storybook/react-vite": "npm:10.6.3"
@@ -15091,6 +15100,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "web@workspace:apps/web"
   dependencies:
+    "@fontsource/cal-sans": "npm:5.3.0"
     "@fontsource/inter": "npm:5.3.0"
     "@mockp/api-client": "workspace:*"
     "@mockp/config": "workspace:*"

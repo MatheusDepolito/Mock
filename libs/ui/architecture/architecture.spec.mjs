@@ -218,6 +218,8 @@ describe('ownership of design tokens (pure rules)', () => {
       ':root { --radius-md: 1px; }',
       ':root { --shadow-card: none; }',
       ':root { --font-sans: Inter; }',
+      ":root { --font-display: 'Cal Sans'; }",
+      ':root { --text-lg: 1.125rem; }',
     ]) {
       expect(findTokenMarkers(marker), marker).not.toEqual([]);
     }
@@ -300,6 +302,19 @@ describe('utilities the closed theme does not generate (pure rules)', () => {
     ['inset-shadow-sm', 'default-inset-shadow-class'],
     ['drop-shadow-lg', 'default-drop-shadow-class'],
     ['text-shadow-md', 'default-text-shadow-class'],
+    ['blur', 'bare-blur-class'],
+    ['md:blur', 'bare-blur-class'],
+    ['blur-xs', 'default-blur-class'],
+    ['blur-sm', 'default-blur-class'],
+    ['blur-3xl', 'default-blur-class'],
+    ['backdrop-blur', 'bare-backdrop-blur-class'],
+    ['backdrop-blur-md', 'default-blur-class'],
+    ['hover:backdrop-blur-xl', 'default-blur-class'],
+    ['blur-[2px]', 'arbitrary-blur-class'],
+    ['backdrop-blur-(--x)', 'arbitrary-blur-class'],
+    ['text-7xl', 'default-text-size-class'],
+    ['md:text-8xl', 'default-text-size-class'],
+    ['text-9xl/10', 'default-text-size-class'],
     ['rounded-lg', 'default-radius-class'],
     ['rounded-xl', 'default-radius-class'],
     ['rounded-xs', 'default-radius-class'],
@@ -332,13 +347,30 @@ describe('utilities the closed theme does not generate (pure rules)', () => {
     'bg-transparent',
     'text-current',
     'fill-current',
+    'text-xs',
     'text-sm',
+    'text-6xl',
+    'font-display',
     'font-sans',
     'drop-shadow-none',
+    'blur-none',
+    'backdrop-blur-none',
+    'onBlur',
     'context-red-500',
     'bg-redundant',
   ])('does not flag %s', (utility) => {
     expect(findBlockedUtilities(`const c = "${utility}";`)).toEqual([]);
+  });
+
+  it('flags a bare blur at the edges of a class list', () => {
+    for (const source of ['const c = "blur p-4";', 'const c = "p-4 blur";']) {
+      expect(findBlockedUtilities(source), source).not.toEqual([]);
+    }
+  });
+
+  it('does not flag the blur DOM event or method', () => {
+    const source = "input.addEventListener('blur', close); input.blur();";
+    expect(findBlockedUtilities(source)).toEqual([]);
   });
 
   it('only checks non-spec .ts/.tsx files', () => {

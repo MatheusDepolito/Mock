@@ -6,36 +6,37 @@
  *     live OUTSIDE `@theme`, so they generate no Tailwind utilities, and
  *     their names are NOT part of the contract with Figma.
  *  2. Semantic tokens inside `@theme` — this is the contract: the value may
- *     change (the values below are provisional), the name does not.
+ *     change, the name does not.
  *
  * The `*: initial` resets make the theme a closed list: only utilities for
- * the tokens below exist (no `bg-blue-500`).
+ * the tokens below exist (no `bg-blue-500`). Blur is switched off: there is
+ * no blur token, so only `blur-none` and `backdrop-blur-none` exist.
  */
 
 :root {
-  /* Brand — hue 210 */
-  --scale-brand-50: hsl(210 100% 97%);
-  --scale-brand-100: hsl(210 90% 93%);
-  --scale-brand-200: hsl(210 85% 85%);
-  --scale-brand-300: hsl(210 80% 74%);
-  --scale-brand-400: hsl(210 78% 60%);
-  --scale-brand-500: hsl(210 78% 50%);
-  --scale-brand-600: hsl(210 80% 42%);
-  --scale-brand-700: hsl(210 82% 34%);
-  --scale-brand-800: hsl(210 84% 27%);
-  --scale-brand-900: hsl(210 86% 20%);
+  /* Brand — coral (500 is the brand coral; `primary` uses 600) */
+  --scale-brand-50: #fdf3f1;
+  --scale-brand-100: #f9d8d1;
+  --scale-brand-200: #f1bbaf;
+  --scale-brand-300: #ec9f8d;
+  --scale-brand-400: #e7836c;
+  --scale-brand-500: #e2664c;
+  --scale-brand-600: #b4513a;
+  --scale-brand-700: #833b2c;
+  --scale-brand-800: #55261c;
+  --scale-brand-900: #24110d;
 
-  /* Neutral — hue 210, low saturation */
-  --scale-neutral-50: hsl(210 20% 98%);
-  --scale-neutral-100: hsl(210 20% 95%);
-  --scale-neutral-200: hsl(210 18% 90%);
-  --scale-neutral-300: hsl(210 16% 85%);
-  --scale-neutral-400: hsl(210 13% 65%);
-  --scale-neutral-500: hsl(210 12% 52%);
-  --scale-neutral-600: hsl(210 12% 40%);
-  --scale-neutral-700: hsl(210 15% 29%);
-  --scale-neutral-800: hsl(210 20% 20%);
-  --scale-neutral-900: hsl(210 25% 12%);
+  /* Neutral — warm grey: hue 20, low saturation */
+  --scale-neutral-50: hsl(20 20% 98%);
+  --scale-neutral-100: hsl(20 20% 95%);
+  --scale-neutral-200: hsl(20 18% 90%);
+  --scale-neutral-300: hsl(20 16% 85%);
+  --scale-neutral-400: hsl(20 11% 65%);
+  --scale-neutral-500: hsl(20 9% 50%);
+  --scale-neutral-600: hsl(20 10% 39%);
+  --scale-neutral-700: hsl(20 13% 29%);
+  --scale-neutral-800: hsl(20 16% 20%);
+  --scale-neutral-900: hsl(20 20% 11%);
 
   /* Green */
   --scale-green-50: hsl(142 60% 96%);
@@ -49,27 +50,30 @@
   --scale-green-800: hsl(142 66% 25%);
   --scale-green-900: hsl(142 68% 19%);
 
-  /* Red */
-  --scale-red-50: hsl(0 86% 97%);
-  --scale-red-100: hsl(0 90% 94%);
-  --scale-red-200: hsl(0 90% 88%);
-  --scale-red-300: hsl(0 85% 78%);
-  --scale-red-400: hsl(0 78% 66%);
-  --scale-red-500: hsl(0 75% 55%);
-  --scale-red-600: hsl(0 72% 45%);
-  --scale-red-700: hsl(0 74% 38%);
-  --scale-red-800: hsl(0 76% 31%);
-  --scale-red-900: hsl(0 78% 24%);
+  /* Red — crimson, hue 345 (apart from the coral brand) */
+  --scale-red-50: hsl(345 80% 97%);
+  --scale-red-100: hsl(345 80% 94%);
+  --scale-red-200: hsl(345 78% 87%);
+  --scale-red-300: hsl(345 74% 76%);
+  --scale-red-400: hsl(345 70% 62%);
+  --scale-red-500: hsl(345 72% 46%);
+  --scale-red-600: hsl(345 78% 36%);
+  --scale-red-700: hsl(345 80% 30%);
+  --scale-red-800: hsl(345 82% 24%);
+  --scale-red-900: hsl(345 84% 18%);
 }
 
 @theme {
-  /* Closed list: drop Tailwind's default palette, radii, shadows (all kinds), breakpoints and fonts. */
+  /* Closed list: drop Tailwind's default palette, radii, shadows (all kinds), blurs, text sizes, breakpoints and fonts. */
   --color-*: initial;
+  --text-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --text-shadow-*: initial;
+  --blur-*: initial;
+  --backdrop-blur-*: initial;
   --breakpoint-*: initial;
   --font-*: initial;
 
@@ -94,15 +98,39 @@
 
   /* Shadow */
   --shadow-card:
-    0 1px 2px 0 hsl(210 25% 12% / 0.08), 0 1px 3px 0 hsl(210 25% 12% / 0.12);
+    0 1px 2px 0 hsl(20 20% 11% / 0.08), 0 1px 3px 0 hsl(20 20% 11% / 0.12);
 
   /* Breakpoints */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
 
-  /* Font: token only, with a fallback stack; loading the font is the consumer's job. */
+  /* Type scale (closed): each size with its line height. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: calc(2.25 / 1.75);
+  --text-4xl: 2rem;
+  --text-4xl--line-height: calc(2.5 / 2);
+  --text-5xl: 2.25rem;
+  --text-5xl--line-height: calc(2.75 / 2.25);
+  --text-6xl: 2.5rem;
+  --text-6xl--line-height: calc(3 / 2.5);
+
+  /* Fonts: tokens only, with fallback stacks; loading them is the consumer's job. */
   --font-sans:
     Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji';
+  /* Page and section titles only. Cal Sans ships a single weight: 400. */
+  --font-display: 'Cal Sans', ui-sans-serif, system-ui, sans-serif;
 }

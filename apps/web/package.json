@@ -74,6 +74,7 @@
     }
   },
   "dependencies": {
+    "@fontsource/cal-sans": "5.3.0",
     "@fontsource/inter": "5.3.0",
     "@mockp/api-client": "workspace:*",
     "@mockp/config": "workspace:*",
