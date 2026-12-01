@@ -3,9 +3,9 @@
 Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
-**Estado**: a **Fase 9 — Validação integrada do skeleton** está
-`In Progress`; as Fases 0 a 7 estão `Completed`, as Fases 8 e 10 a 15
-`Pending` (a Fase 8 está adiada pela
+**Estado**: nenhuma fase está `In Progress`; a última concluída é a
+**Fase 9 — Validação integrada do skeleton**. As Fases 0 a 7 e 9 estão
+`Completed`, as Fases 8 e 10 a 15 `Pending` (a Fase 8 está adiada pela
 [ADR 014](docs/adr/014-mvp-scope-and-phase-order.md)). O status detalhado,
 por fase e subtarefa, e os
 riscos residuais estão no
@@ -31,9 +31,9 @@ ela é a fonte de verdade do projeto.
 
 ## Estado atual
 
-- **Fase corrente**: Fase 9 — Validação integrada do skeleton —
-  `In Progress`. Última fase concluída: Fase 7 (ADR 011 `Accepted`). Fases
-  0 a 7 `Completed`; Fases 8 e 10 a 15 `Pending`. A fonte única do status é o
+- **Fase corrente**: nenhuma fase `In Progress`. Última fase concluída: Fase
+  9 — Validação integrada do skeleton. Fases 0 a 7 e 9 `Completed`; Fases 8
+  e 10 a 15 `Pending`. A fonte única do status é o
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
   residuais aceitos, com seus gatilhos, estão em
   [Riscos residuais e gatilhos](docs/IMPLEMENTATION_ROADMAP.md#riscos-residuais-e-gatilhos).

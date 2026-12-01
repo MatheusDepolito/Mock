@@ -732,10 +732,14 @@ adição exige revisão desta seção (e da ADR 007) antes da implementação.
 > construída. [apps/web/Dockerfile](../apps/web/Dockerfile) (Fase 7) também
 > existe, com runtime só da saída standalone, validado com o app iniciando
 > pela imagem; desde a subtarefa 7.10.1, as imagens da API e do worker
-> instalam somente dependências de produção do respectivo serviço. A decisão
-> em si — Dockerfile por aplicação, criado e validado isoladamente na fase em
-> que a aplicação nasce, com a execução conjunta reservada para a Fase 9 —
-> permanece inalterada.
+> instalam somente dependências de produção do respectivo serviço. A execução
+> conjunta foi validada na Fase 9: o profile `full` (`migrate`, `api`,
+> `worker` e `web`, além de PostGIS e Redis) sobe com todos os health checks
+> passando, em uma cópia limpa do repositório e em um projeto Docker separado;
+> a migração roda antes da API e o seed, pelo profile `seed`, por comando
+> separado. A decisão em si — Dockerfile por aplicação, criado e validado
+> isoladamente na fase em que a aplicação nasce, com a execução conjunta
+> reservada para a Fase 9 — permanece inalterada.
 
 ## 13. Estratégia de testes
 
