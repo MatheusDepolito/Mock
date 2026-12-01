@@ -7,11 +7,14 @@ import { getQueueToken } from '@nestjs/bullmq';
 import { NestFactory } from '@nestjs/core';
 import { Queue } from 'bullmq';
 import Redis from 'ioredis';
+import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SYSTEM_QUEUE_NAME, type SystemPingJobPayload } from '@mockp/queue';
 import { SystemPingCommandModule } from '../../../src/queue/system-ping-command.module';
 import { SystemPingPublisher } from '../../../src/queue/system-ping.publisher';
+import { createTestApp } from '../../support/create-test-app';
 import { buildInfraServerConfig } from '../../support/infra-server-config';
+import { SystemPingTestingModule } from '../../support/system-ping-testing.module';
 
 /**
  * A dedicated Redis *logical database* (`SELECT`) for this test's
@@ -38,6 +41,9 @@ import { buildInfraServerConfig } from '../../support/infra-server-config';
  * substitute for real ACL-based isolation in a shared environment.)
  */
 const TEST_REDIS_DB = 1;
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 function withTestRedisDb(redisUrl: string): string {
   const url = new URL(redisUrl);
@@ -244,6 +250,34 @@ function parseJsonLines(output: string): Record<string, unknown>[] {
     });
 }
 
+/**
+ * Removes only the given job. Returns a failure message instead of
+ * throwing, so the caller decides whether it may replace an earlier error.
+ */
+async function removeCreatedJob(
+  queue: Queue<SystemPingJobPayload>,
+  jobId: string,
+): Promise<string | undefined> {
+  try {
+    const job = await queue.getJob(jobId);
+    if (job) {
+      await job.remove();
+      const stillPresent = await queue.getJob(jobId);
+      if (stillPresent) {
+        return `Test job ${jobId} is still present in the "system" queue (database ${TEST_REDIS_DB}) after remove().`;
+      }
+    }
+    // `job` already undefined here means it was already gone — nothing
+    // left to clean up.
+    return undefined;
+  } catch {
+    // Never includes the caught error's message — it can embed
+    // connection details. Only the job id, which is exactly what is
+    // needed to find and inspect it manually.
+    return `Failed to clean up test job ${jobId} in the "system" queue (database ${TEST_REDIS_DB}).`;
+  }
+}
+
 describe('system.ping end to end (real Redis, real worker process, real API producer)', () => {
   let worker: WorkerProcess | undefined;
 
@@ -350,24 +384,7 @@ describe('system.ping end to end (real Redis, real worker process, real API prod
       // discovered afterward is still reported, just not thrown over
       // it.
       if (jobId) {
-        let cleanupFailureMessage: string | undefined;
-        try {
-          const job = await queue.getJob(jobId);
-          if (job) {
-            await job.remove();
-            const stillPresent = await queue.getJob(jobId);
-            if (stillPresent) {
-              cleanupFailureMessage = `Test job ${jobId} is still present in the "system" queue (database ${TEST_REDIS_DB}) after remove().`;
-            }
-          }
-          // `job` already undefined here means it was already gone
-          // — nothing left to clean up.
-        } catch {
-          // Never includes the caught error's message — it can
-          // embed connection details. Only the job id, which is
-          // exactly what is needed to find and inspect it manually.
-          cleanupFailureMessage = `Failed to clean up test job ${jobId} in the "system" queue (database ${TEST_REDIS_DB}).`;
-        }
+        const cleanupFailureMessage = await removeCreatedJob(queue, jobId);
 
         if (cleanupFailureMessage) {
           if (testError) {
@@ -383,5 +400,120 @@ describe('system.ping end to end (real Redis, real worker process, real API prod
     if (testError) {
       throw testError;
     }
+  }, 30000);
+
+  /**
+   * Sends one real HTTP request, through the real AppModule and
+   * configureApp, to the test-only publishing route, and hands over what
+   * each of the three points saw: response header, job payload and the
+   * real worker's log line (matched by job id, never by request id).
+   */
+  async function traceRequestIdOverHttp(
+    sentRequestId: string,
+    assertTrace: (trace: {
+      responseRequestId: string | undefined;
+      jobData: SystemPingJobPayload;
+      workerLogLine: Record<string, unknown>;
+      workerOutput: string;
+    }) => void,
+  ): Promise<void> {
+    const baseConfig = buildInfraServerConfig();
+    const testRedisUrl = withTestRedisDb(baseConfig.redisUrl);
+
+    await assertReadyForIsolatedRun(testRedisUrl);
+
+    worker = spawnWorker(testRedisUrl);
+    const stdout = new OutputBuffer(worker.stdout);
+    const stderr = new OutputBuffer(worker.stderr);
+
+    await stdout.waitFor((output) => output.includes('Worker started'), 15000);
+
+    const { app } = await createTestApp({
+      configOverrides: { ...baseConfig, redisUrl: testRedisUrl },
+      extraImports: [SystemPingTestingModule],
+    });
+
+    const queue = app.get<Queue<SystemPingJobPayload>>(
+      getQueueToken(SYSTEM_QUEUE_NAME),
+      { strict: false },
+    );
+    let jobId: string | undefined;
+    let testError: unknown;
+
+    try {
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/__test__/system-ping')
+        .set('X-Request-Id', sentRequestId);
+      jobId = (response.body as { jobId?: string }).jobId;
+
+      expect(response.status).toBe(201);
+      expect(jobId).toBeDefined();
+
+      const isProcessedLine = (line: Record<string, unknown>): boolean =>
+        line.msg === 'Processed system.ping job' && line.jobId === jobId;
+
+      await stdout.waitFor(
+        (output) => parseJsonLines(output).some(isProcessedLine),
+        15000,
+      );
+      // The log line precedes BullMQ's own completion bookkeeping, and a
+      // still-active job is locked: it could not be removed below.
+      await expect
+        .poll(async () => (await queue.getJob(jobId as string))?.getState())
+        .toBe('completed');
+
+      const job = await queue.getJob(jobId as string);
+
+      assertTrace({
+        responseRequestId: response.headers['x-request-id'],
+        jobData: job?.data as SystemPingJobPayload,
+        workerLogLine: parseJsonLines(stdout.value).find(
+          isProcessedLine,
+        ) as Record<string, unknown>,
+        workerOutput: stdout.value,
+      });
+      expect(stderr.value).toBe('');
+    } catch (error) {
+      testError = error;
+    } finally {
+      if (jobId) {
+        const cleanupFailureMessage = await removeCreatedJob(queue, jobId);
+
+        if (cleanupFailureMessage) {
+          if (testError) {
+            console.error(cleanupFailureMessage);
+          } else {
+            testError = new Error(cleanupFailureMessage);
+          }
+        }
+      }
+      await app.close();
+    }
+
+    if (testError) {
+      throw testError;
+    }
+  }
+
+  it('carries a valid X-Request-Id from the HTTP request to the response header, the job payload and the worker log', async () => {
+    const sentRequestId = `http-${randomUUID()}`;
+
+    await traceRequestIdOverHttp(sentRequestId, (trace) => {
+      expect(trace.responseRequestId).toBe(sentRequestId);
+      expect(trace.jobData.requestId).toBe(sentRequestId);
+      expect(trace.workerLogLine.requestId).toBe(sentRequestId);
+    });
+  }, 30000);
+
+  it('replaces an invalid X-Request-Id with the same generated UUID in the response header, the job payload and the worker log', async () => {
+    const sentRequestId = `invalid id.${randomUUID()}`;
+
+    await traceRequestIdOverHttp(sentRequestId, (trace) => {
+      expect(trace.responseRequestId).toMatch(UUID_PATTERN);
+      expect(trace.jobData.requestId).toBe(trace.responseRequestId);
+      expect(trace.workerLogLine.requestId).toBe(trace.responseRequestId);
+      expect(JSON.stringify(trace.jobData)).not.toContain(sentRequestId);
+      expect(trace.workerOutput).not.toContain(sentRequestId);
+    });
   }, 30000);
 });
