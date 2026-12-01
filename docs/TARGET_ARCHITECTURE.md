@@ -367,9 +367,15 @@ Nenhum endpoint de autenticação é implementado no skeleton inicial.
 
 ## 8. Integrações externas no skeleton: Stripe e Mapbox
 
-Decisão aprovada para o skeleton: Stripe e Mapbox terão **adapters
-técnicos funcionais**, validados contra ambientes de teste, sem nenhuma
-jornada de negócio construída sobre eles.
+Decisão aprovada: Stripe e Mapbox terão **adapters técnicos funcionais**,
+validados contra ambientes de teste, sem nenhuma jornada de negócio
+construída sobre eles.
+
+Pela [ADR 014](adr/014-mvp-scope-and-phase-order.md), esses adapters estão
+adiados: pertencem à Fase 8, que não é pré-requisito da Fase 9, e nenhuma
+integração externa foi validada. As regras desta seção valem quando a Fase 8
+for autorizada. O Stripe não é removido da arquitetura, e a troca da Mapbox
+não está decidida.
 
 ### Escopo
 

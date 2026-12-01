@@ -4,8 +4,10 @@ Mockp é uma plataforma imobiliária que conecta clientes, corretores e
 corretoras.
 
 **Estado**: a **Fase 7 — App Next.js e áreas por persona** está
-`Completed`; as Fases 0 a 7 estão `Completed`, as Fases 8 e 9 `Pending`, e
-não há fase `In Progress`. O status detalhado, por fase e subtarefa, e os
+`Completed`; as Fases 0 a 7 estão `Completed`, as Fases 8 a 15 `Pending`
+(a Fase 8 está adiada pela
+[ADR 014](docs/adr/014-mvp-scope-and-phase-order.md)), e não há fase
+`In Progress`. O status detalhado, por fase e subtarefa, e os
 riscos residuais estão no
 [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente). Antes de
 qualquer novo scaffold ou implementação, leia a documentação abaixo —
@@ -30,7 +32,7 @@ ela é a fonte de verdade do projeto.
 ## Estado atual
 
 - **Última fase concluída**: Fase 7 — App Next.js e áreas por persona —
-  `Completed` (ADR 011 `Accepted`). Fases 0 a 7 `Completed`; Fases 8 e 9
+  `Completed` (ADR 011 `Accepted`). Fases 0 a 7 `Completed`; Fases 8 a 15
   `Pending`; nenhuma fase `In Progress`. A fonte única do status é o
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-corrente); os riscos
   residuais aceitos, com seus gatilhos, estão em
