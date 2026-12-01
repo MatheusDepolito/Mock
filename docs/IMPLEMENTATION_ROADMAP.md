@@ -61,7 +61,7 @@ seção, abaixo.
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)     | `Completed` | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
 | [7 — App Next.js e áreas por persona](#fase-7--app-nextjs-e-áreas-por-persona)  | `Completed` | 7.0 a 7.11 (inclui 7.10.1) `Completed`; ADR 011 `Accepted`; `apps/web` com health, áreas vazias, smoke tests e imagem própria.                 |
 | 8 — Adapters Stripe e Mapbox em sandbox                                         | `Pending`   | Adiada pela ADR 014; não é pré-requisito da Fase 9.                                                                                            |
-| [9 — Validação integrada do skeleton](#fase-9--validação-integrada-do-skeleton) | `Completed` | 9.1 a 9.3 (com 9.2.1 e 9.3.1) `Completed`; profiles padrão e `full` validados.                                                                 |
+| [9 — Validação integrada do skeleton](#fase-9--validação-integrada-do-skeleton) | `Completed` | 9.1 a 9.3 (com 9.2.1, 9.2.2 e 9.3.1) `Completed`; profiles padrão e `full` validados.                                                          |
 | [10 — Autenticação](#fase-10--autenticação)                                     | `Pending`   | MVP.                                                                                                                                           |
 | [11 — Corretores e corretoras](#fase-11--corretores-e-corretoras)               | `Pending`   | MVP.                                                                                                                                           |
 | [12 — Imóveis](#fase-12--imóveis)                                               | `Pending`   | MVP.                                                                                                                                           |
@@ -2691,6 +2691,7 @@ da Fase 8 e não valida integrações externas.
 | 9.2.1 — Relógio único em `Property`                | `Completed` |
 | 9.3.1 — Build das bibliotecas antes da infra       | `Completed` |
 | 9.3 — Verificação em ambiente limpo e encerramento | `Completed` |
+| 9.2.2 — Worker órfão no spec da fila em Linux      | `Completed` |
 
 **Registro da 9.1**:
 
@@ -2801,6 +2802,30 @@ volumes):
   `mockp_v1_postgres-data` e `mockp_v1_redis-data` continuam existindo.
 - O profile `full` não entra na CI (D7); a verificação desta fase é manual e
   registrada aqui.
+
+**Registro da 9.2.2** (2026-12-01, depois do fechamento da 9.3):
+
+- Sintoma: na primeira execução em Linux (CI, PR 11), `validate-infra` ficou
+  em 56/58; os dois testes novos de `system-ping.infra.spec.ts` falharam com
+  `Timed out waiting for worker output`, com "Worker started" no log e sem
+  "Processed system.ping job".
+- Causa (reproduzida em container `node:24.18.0-bookworm-slim`, projeto
+  `mockp-fase9`): o `afterEach` enviava `SIGKILL` só ao `tsx`; o worker real,
+  filho dele, ficava órfão (PPID 1), conectado à fila `system` do Redis lógico
+  1, e consumia o job do teste seguinte. Após uma execução, `ps` mostrou três
+  `src/main.ts` órfãos, um por teste.
+- Correção, somente em `apps/api/test`: o worker passa a liderar um grupo de
+  processos em POSIX (`detached`) e o encerramento mata o grupo
+  (`taskkill /T /F` no Windows); `assertReadyForIsolatedRun` passou a falhar
+  de imediato se houver worker conectado à fila (somente leitura, via
+  `getWorkers`). Nenhum timeout, teste ou regra foi alterado.
+- Provas: antes, 2 falhas em 3 testes; depois, spec 3/3 e `validate:infra`
+  completo em Linux (API 58/58, worker 2/2) e no Windows (idem), sem órfãos;
+  controle negativo: com o encerramento antigo, a nova pré-condição acusa o
+  worker órfão no teste seguinte em cerca de 50 ms.
+- Ressalva sobre a 9.3: a verificação em cópia limpa rodou o
+  `validate:infra` no Windows; o Linux foi validado pela CI e por esta
+  subtarefa.
 
 ---
 
