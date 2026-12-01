@@ -73,13 +73,20 @@ delas é implementada no skeleton inicial.**
   operações de negócio (notificações, geração de relatórios,
   integrações externas), além dos jobs técnicos do skeleton.
 
-> **Nota sobre Stripe e Mapbox no skeleton**: diferente das demais
-> jornadas desta lista, o skeleton inicial já inclui adapters técnicos
-> funcionais para Stripe e Mapbox, validados contra ambientes de teste
-> (sandbox). Isso não antecipa a jornada de negócio (checkout, pagamento,
-> mapa de imóveis) — apenas confirma que a integração técnica está
-> correta. Ver seção "Estado inicial" abaixo e
+> **Nota sobre Stripe e Mapbox**: os adapters técnicos previstos para o
+> skeleton estão adiados
+> ([ADR 014](adr/014-mvp-scope-and-phase-order.md)) e nenhuma dessas
+> integrações foi validada. Ver seção "MVP" abaixo e
 > [docs/TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+
+## MVP
+
+Depois da validação do skeleton, o MVP entrega, em sequência: autenticação
+com e-mail e senha, corretores e corretoras, imóveis, busca pública, mapa e
+contatos. Nenhum dado pessoal ou imóvel real entra antes de política de
+privacidade e consentimento revisados. O escopo, o que fica fora do MVP e a
+questão em aberto estão no
+[roadmap](IMPLEMENTATION_ROADMAP.md#mvp--escopo-e-limites).
 
 ## Estado inicial (skeleton técnico)
 
@@ -88,10 +95,8 @@ negócio acima**. Ela estabelece somente a fundação técnica operacional:
 monorepo configurado, API e web funcionando de ponta a ponta com um
 fluxo trivial (health check), banco de dados com o núcleo de entidades
 revisado (sem funcionalidades de negócio sobre elas), fila processando
-um job técnico (`system.ping`), as quatro áreas de persona existindo
-como layouts vazios no frontend, e adapters de Stripe e Mapbox
-validados por smoke tests contra ambientes de teste (sandbox), sem
-nenhuma jornada comercial ou de mapa construída sobre eles.
+um job técnico (`system.ping`) e as quatro áreas de persona existindo
+como layouts vazios no frontend.
 
 O detalhamento de critérios de aceite do skeleton está em
 [docs/IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md). O modelo de
@@ -107,8 +112,8 @@ dados inicial está descrito em
   pagamentos de negócio não fazem parte do modelo de dados inicial.
 - Busca geoespacial funcional de negócio, mapa de imóveis e qualquer
   jornada de usuário envolvendo Mapbox não são implementados no
-  skeleton, apesar de PostGIS já estar provisionado e de existir um
-  adapter técnico de Mapbox validado em sandbox.
+  skeleton, apesar de PostGIS já estar provisionado.
 - Checkout, cobrança e qualquer jornada comercial envolvendo Stripe não
-  são implementados no skeleton, apesar de existir um adapter técnico
-  de Stripe validado somente em modo de teste (test mode).
+  são implementados no skeleton.
+- Os adapters técnicos de Stripe e Mapbox estão adiados
+  ([ADR 014](adr/014-mvp-scope-and-phase-order.md)).

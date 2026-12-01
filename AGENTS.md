@@ -140,7 +140,7 @@ Fase corrente: nenhuma fase está `In Progress`.
 Última fase concluída:
 
 - **Fase 7 — App Next.js e áreas por persona**: `Completed` — as Fases 0 a
-  7 estão `Completed` e as Fases 8 e 9 permanecem `Pending`; o estado das
+  7 estão `Completed` e as Fases 8 a 15 permanecem `Pending`; o estado das
   subtarefas está no
   [roadmap](docs/IMPLEMENTATION_ROADMAP.md#fase-7--app-nextjs-e-áreas-por-persona)
   e as decisões na [ADR 011](docs/adr/011-web-foundation.md).
@@ -190,8 +190,10 @@ Os riscos residuais aceitos e seus gatilhos estão em
 
 Limites de escopo:
 
-- Não há fase `In Progress`. As Fases 8 e 9 permanecem `Pending`, e cada
+- Não há fase `In Progress`. As Fases 8 a 15 permanecem `Pending`, e cada
   uma, assim como cada subtarefa, exige autorização explícita e individual.
+  Pela [ADR 014](docs/adr/014-mvp-scope-and-phase-order.md), a Fase 8 está
+  adiada, e a ordem é a Fase 9 e, depois, as Fases 10 a 15.
   Não crie adapters ou integrações de Stripe ou Mapbox, dependências, outras
   `libs/*` de produto, autenticação, domínio de negócio ou qualquer outra
   peça da Fase 8 ou posterior sem essa autorização.

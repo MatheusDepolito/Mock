@@ -1,7 +1,8 @@
 # Roadmap de implementação
 
-Este documento divide a construção do skeleton técnico do Mockp em fases
-pequenas e sequenciais. **As fases devem ser executadas uma de cada vez,
+Este documento divide a construção do skeleton técnico do Mockp e do MVP
+em fases pequenas e sequenciais: o skeleton nas Fases 0 a 9 e o MVP nas
+Fases 10 a 15. **As fases devem ser executadas uma de cada vez,
 na ordem descrita.** Não é permitido implementar múltiplas fases
 simultaneamente, nem antecipar entregáveis de uma fase futura durante
 uma fase anterior, sem autorização explícita do responsável pelo
@@ -9,6 +10,10 @@ projeto.
 
 Cada fase só é considerada iniciada após a fase anterior atender a seus
 critérios de aceite.
+
+Exceção, pela [ADR 014](adr/014-mvp-scope-and-phase-order.md): a Fase 8 está
+adiada e não é pré-requisito da Fase 9. A ordem passa a ser a Fase 9 e,
+depois, as Fases 10 a 15, em sequência.
 
 ## Controle de status das fases
 
@@ -39,7 +44,7 @@ Regras de controle:
 ## Fase corrente
 
 **Fase 7 — App Next.js e áreas por persona**: `Completed`. As Fases 0 a 7
-estão `Completed` e as Fases 8 e 9 `Pending`; não há fase `In Progress`.
+estão `Completed` e as Fases 8 a 15 `Pending`; não há fase `In Progress`.
 Esta seção é a **fonte única do status** das fases e
 subtarefas; `AGENTS.md` e `README.md` apenas apontam para cá. O detalhamento de cada fase está na sua própria
 seção, abaixo.
@@ -54,13 +59,20 @@ seção, abaixo.
 | [5 — OpenAPI e api-client](#fase-5--openapi-e-api-client)                      | `Completed` | Subtarefas 5.0 a 5.13 (incl. 5.10-B); contrato OpenAPI versionado, `libs/api-client`, `contract:check` no `yarn validate`; ADR 009 `Accepted`. |
 | [6 — Tailwind, `libs/ui` e Storybook](#fase-6--tailwind-libsui-e-storybook)    | `Completed` | 6.0 a 6.9 (inclui 6.5a, 6.5b, 6.6.1 e 6.8.1) `Completed`; ADR 010 `Accepted`; tokens, guardas e Storybook validados.                           |
 | [7 — App Next.js e áreas por persona](#fase-7--app-nextjs-e-áreas-por-persona) | `Completed` | 7.0 a 7.11 (inclui 7.10.1) `Completed`; ADR 011 `Accepted`; `apps/web` com health, áreas vazias, smoke tests e imagem própria.                 |
-| 8 — Adapters Stripe e Mapbox em sandbox                                        | `Pending`   | —                                                                                                                                              |
+| 8 — Adapters Stripe e Mapbox em sandbox                                        | `Pending`   | Adiada pela ADR 014; não é pré-requisito da Fase 9.                                                                                            |
 | 9 — Validação integrada do skeleton                                            | `Pending`   | —                                                                                                                                              |
+| [10 — Autenticação](#fase-10--autenticação)                                    | `Pending`   | MVP.                                                                                                                                           |
+| [11 — Corretores e corretoras](#fase-11--corretores-e-corretoras)              | `Pending`   | MVP.                                                                                                                                           |
+| [12 — Imóveis](#fase-12--imóveis)                                              | `Pending`   | MVP.                                                                                                                                           |
+| [13 — Busca pública](#fase-13--busca-pública)                                  | `Pending`   | MVP.                                                                                                                                           |
+| [14 — Mapa](#fase-14--mapa)                                                    | `Pending`   | MVP.                                                                                                                                           |
+| [15 — Contatos](#fase-15--contatos)                                            | `Pending`   | MVP.                                                                                                                                           |
 
 Nenhuma fase futura pode ser iniciada sem autorização explícita: as Fases
-8 e 9 permanecem `Pending`. A Fase 7 está encerrada, e a Fase 8 só começa
-com autorização explícita; nenhuma subtarefa autoriza, por si só, commit,
-branch ou push.
+8 a 15 permanecem `Pending`. A Fase 7 está encerrada; a Fase 8 está adiada
+([ADR 014](adr/014-mvp-scope-and-phase-order.md)), e cada fase só começa com
+autorização explícita; nenhuma subtarefa autoriza, por si só, commit, branch
+ou push.
 
 Fora das fases, a
 [entrega transversal de CI no GitHub Actions](#entrega-transversal--ci-no-github-actions)
@@ -92,8 +104,6 @@ exige autorização explícita.
 | O Storybook no `validate:nx` (D13 da ADR 010) aumentou a duração do `yarn validate`. Medido na 6.7: sem cache, de ~38,6 s (2 execuções) para ~43,5 s (mediana de 5, de 38,9 a 46,7 s), cerca de +13%; com cache quente, de 14,2 s para 15,2 s; `storybook:build` a frio ~9,6 s (mediana de 3), ~50 ms em acerto de cache e ~5,2 s após alterar uma story; 57 stories e ~7,8 MB. A D13 não foi alterada: reavaliar se o custo incomodar. Revisto na CI.3 e mantido: em 5 execuções verdes no runner, o passo `yarn validate` levou de 55 a 68 s e o build do Vite dentro do Storybook, de 6,25 a 7,65 s, que não é o tempo total do `storybook:build`. | Fase 6, D13 e 6.7; CI.3                     | Job `validate` acima de 5 min, ou duração do `yarn validate` incomodar o fluxo.                                                                  |
 | `libs/ui` é ESM com imports relativos sem extensão (D6b da ADR 010): só roda em bundlers (Vite, Storybook, Next), não no Node nativo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Fase 6, D6b e 6.1                           | Qualquer script Node que precise importar `libs/ui`.                                                                                             |
 | O token `border` permanece adequado para divisores decorativos, mas não para limites de controle; a correção de contraste do `Button secondary` fica pendente e não bloqueia o fechamento da Fase 6.                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Fase 6, 6.8 e 6.9                           | Autorização separada para revisar o contrato de contraste com o Figma ou corrigir o componente.                                                  |
-| `blur-*` e `backdrop-blur-*` continuam gerados pelos namespaces padrão do Tailwind; a revisão é pendência não bloqueante, sem alteração de namespaces, resets ou configuração nesta fase.                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Fase 6, 6.8 e 6.9                           | Autorização explícita para revisar os namespaces/reset do Tailwind.                                                                              |
-| O padrão visual (coral e fonte Cal Sans) ainda não foi aplicado: os tokens de `libs/ui` seguem provisórios e o web carrega a fonte Inter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Fase 7, 7.11                                | Antes das primeiras telas de produto; mudança em `libs/ui` e no web, com autorização própria.                                                    |
 | `apps/web` usa webpack no `serve` e Turbopack no `build` (ADR 011), e os dois podem divergir.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Fase 7, 7.7                                 | Divergência observada entre desenvolvimento e build, ou libs passarem a ser legíveis pelo Turbopack.                                             |
 | Os SHAs das actions são atualizados manualmente, e o repositório não os exige (`sha_pinning_required: false`, `allowed_actions: all`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | CI, ADR 012; CI.3                           | Nova release de uma das actions ou aviso de descontinuação.                                                                                      |
 | A infraestrutura real roda na CI no check obrigatório `validate-infra`, mas as imagens dos `services` são referenciadas por tag (podem mudar sem alteração no repositório), e uma falha ao baixá-las ou iniciá-las bloqueia o merge. Revisto na INF.2.                                                                                                                                                                                                                                                                                                                                                                                                | CI, ADR 013; INF.1 e INF.2                  | Mudança de imagem no `docker-compose.yml` ou no workflow, falha do job sem mudança no repositório, Fase 8 ou mudança de persistência ou de fila. |
@@ -2551,6 +2561,9 @@ Regras comuns às subtarefas 7.2 a 7.11:
 
 **Status**: Pending
 
+Adiada pela [ADR 014](adr/014-mvp-scope-and-phase-order.md): não é
+pré-requisito da Fase 9.
+
 **Objetivo**: implementar adapters técnicos funcionais para Stripe e
 Mapbox, validados por smoke tests contra ambientes de teste, sem
 nenhuma jornada de negócio (checkout, pagamento, mapa de imóveis).
@@ -2599,6 +2612,9 @@ isoladamente na fase em que foi criado (API na Fase 3, worker na
 Fase 4, web na Fase 7); aqui valida-se apenas a **execução conjunta**
 desses três containers no profile `full`.
 
+Pela [ADR 014](adr/014-mvp-scope-and-phase-order.md), esta fase não depende
+da Fase 8 e não valida integrações externas.
+
 **Entregáveis**:
 
 - `docker-compose.yml` com o **profile `full`** finalizado, reunindo os
@@ -2635,8 +2651,6 @@ desses três containers no profile `full`.
 - Storybook renderiza os componentes-base e os design tokens
   proprietários de `libs/ui`.
 - As quatro áreas por persona possuem layouts vazios.
-- Adapters de Stripe (test mode) e Mapbox (operação técnica controlada)
-  funcionam contra os respectivos ambientes de teste.
 - Suíte padrão de testes passa sem dependência de rede externa.
 - Não existe nenhuma dependência de GraphQL no repositório.
 - Todos os targets Nx obrigatórios passam: `format:check`, `lint`,
@@ -2647,6 +2661,184 @@ desses três containers no profile `full`.
 
 - Todos os itens acima verificados e registrados como concluídos antes
   de qualquer fase de implementação de jornadas de negócio ser iniciada.
+
+---
+
+## MVP — escopo e limites
+
+Definido pela [ADR 014](adr/014-mvp-scope-and-phase-order.md): o MVP é
+formado pelas Fases 10 a 15, em sequência, depois da Fase 9. Cada fase, assim
+como cada subtarefa, exige autorização explícita e individual. Provedor de
+mapa, armazenamento de fotos, envio de e-mail e recuperação de senha exigem
+ADR própria antes do código.
+
+**Requisito do MVP**: nenhum dado pessoal ou imóvel real antes de política de
+privacidade e consentimento revisados.
+
+**Fora do MVP**: pagamentos, planos e destaques, rotas, agendamento de
+visitas, chat, contratos, aplicativo móvel e login com Google.
+
+**Questão em aberto**: importação de imóveis de sistemas usados por
+corretoras.
+
+---
+
+## Fase 10 — Autenticação
+
+**Status**: Pending
+
+**Objetivo**: permitir que uma pessoa crie uma conta e entre na plataforma
+com e-mail e senha.
+
+**Entregáveis**:
+
+- Conta e login com e-mail e senha, conforme a
+  [ADR 004](adr/004-auth-ownership.md).
+
+**Decisões pendentes**:
+
+- Expiração dos tokens.
+- Recuperação de senha (exige ADR própria).
+- Verificação de e-mail.
+- Serviço de envio de e-mail (exige ADR própria).
+
+**Critérios de aceite**:
+
+- Uma pessoa cria uma conta com e-mail e senha e entra com ela.
+- A emissão e a guarda dos tokens seguem a ADR 004.
+
+---
+
+## Fase 11 — Corretores e corretoras
+
+**Status**: Pending
+
+**Objetivo**: permitir que corretores e corretoras tenham seu workspace e
+formem equipe.
+
+**Entregáveis**:
+
+- Workspace individual e de corretora, conforme a
+  [ADR 007](adr/007-multi-tenant-workspace-foundation.md).
+- Convites de equipe.
+- Campo CRECI.
+
+**Decisões pendentes**:
+
+- Entrega dos convites.
+
+**Critérios de aceite**:
+
+- É possível criar um workspace individual e um de corretora.
+- Uma pessoa convidada passa a integrar a equipe do workspace.
+- O CRECI informado é gravado e pode ser consultado.
+
+---
+
+## Fase 12 — Imóveis
+
+**Status**: Pending
+
+**Objetivo**: permitir o cadastro e a publicação de imóveis.
+
+**Entregáveis**:
+
+- Cadastro de imóveis e fotos.
+- Imóveis residenciais para venda e aluguel.
+- Publicação direta.
+- Remoção de anúncio pelo admin da plataforma.
+- CRECI no anúncio.
+
+**Decisões pendentes**:
+
+- Armazenamento de fotos (exige ADR própria).
+
+**Critérios de aceite**:
+
+- É possível cadastrar, com fotos, um imóvel residencial para venda e um para
+  aluguel.
+- O imóvel é publicado diretamente.
+- O admin da plataforma remove um anúncio.
+- O anúncio publicado exibe o CRECI.
+
+---
+
+## Fase 13 — Busca pública
+
+**Status**: Pending
+
+**Objetivo**: permitir que o público encontre e veja os imóveis publicados.
+
+**Entregáveis**:
+
+- Lista, filtros e página do imóvel.
+- Páginas indexáveis por buscadores.
+- Prévia com foto e preço ao compartilhar.
+- Contagem de visualizações.
+
+**Decisões pendentes**:
+
+- Nenhuma registrada.
+
+**Critérios de aceite**:
+
+- Um visitante vê a lista, aplica filtros e abre a página de um imóvel.
+- A página do imóvel pode ser indexada por buscadores.
+- O compartilhamento do link mostra uma prévia com foto e preço.
+- Cada imóvel tem uma contagem de visualizações.
+
+---
+
+## Fase 14 — Mapa
+
+**Status**: Pending
+
+**Objetivo**: permitir a visualização e a busca de imóveis no mapa e o
+preenchimento de endereço.
+
+**Entregáveis**:
+
+- Agrupamento de imóveis no mapa.
+- Busca por área desenhada.
+- Preenchimento de endereço.
+
+**Decisões pendentes**:
+
+- Provedor de mapa e de conversão de endereços (exige ADR própria).
+
+**Critérios de aceite**:
+
+- Imóveis próximos aparecem agrupados no mapa.
+- A busca por uma área desenhada retorna somente imóveis dessa área.
+- O endereço é preenchido pelo provedor definido na ADR.
+
+---
+
+## Fase 15 — Contatos
+
+**Status**: Pending
+
+**Objetivo**: registrar os contatos de interessados e permitir o
+acompanhamento pelo corretor.
+
+**Entregáveis**:
+
+- Formulário de contato registrado e botão de WhatsApp.
+- Origem de cada contato.
+- Acompanhamento pelo corretor.
+- Indicadores de contatos, tempo de resposta e corretores ativos.
+
+**Decisões pendentes**:
+
+- Texto de consentimento e privacidade (LGPD).
+
+**Critérios de aceite**:
+
+- Um contato enviado pelo formulário fica registrado, e a página do imóvel
+  oferece o botão de WhatsApp.
+- Cada contato registrado tem a sua origem.
+- O corretor acompanha os contatos.
+- Contatos, tempo de resposta e corretores ativos podem ser consultados.
 
 ---
 
