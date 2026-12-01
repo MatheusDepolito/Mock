@@ -2755,6 +2755,33 @@ tiveram acerto de cache no `run-many` principal do Nx.
   autoriza a seguinte;
 - a CI.1 só começa após aprovação explícita da ADR 012.
 
+## Entrega transversal — infraestrutura na CI
+
+**Status**: `Pending` (INF.1 e INF.2 abertas)
+
+Esta entrega **não é uma fase**: não conta na regra de uma única fase
+`In Progress` e não muda o escopo, a numeração nem o status das Fases 8
+e 9. As decisões estão na
+[ADR 013](adr/013-infrastructure-validation-in-ci.md) (`Proposed`).
+
+**Objetivo**: rodar `yarn validate:infra` na CI, contra PostgreSQL/PostGIS
+e Redis descartáveis.
+
+**Subtarefas**:
+
+- **INF.1 — Job `validate-infra`**: `Pending`. **Escopo**: ADR 013
+  (`Proposed`), job `validate-infra` em `.github/workflows/ci.yml`, push da
+  branch e abertura do pull request, sem mudar código, testes, scripts,
+  manifests, Compose ou ruleset. **Pronto quando**: os checks `validate` e
+  `validate-infra` estão verdes no pull request e as durações estão
+  registradas.
+- **INF.2 — Prova negativa e check obrigatório**: `Pending`. **Escopo**:
+  um pull request com erro proposital que faça o `validate-infra` falhar e,
+  com autorização explícita, a inclusão desse check no ruleset da `main`.
+
+**Regras**: cada subtarefa exige autorização explícita e individual;
+nenhuma autoriza a seguinte.
+
 ## Entrega transversal — Padrão visual
 
 **Status**: `Completed`
