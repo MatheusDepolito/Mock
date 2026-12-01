@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
-import { spawn, type ChildProcessByStdio } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcessByStdio } from 'node:child_process';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { getQueueToken } from '@nestjs/bullmq';
@@ -54,7 +54,7 @@ function withTestRedisDb(redisUrl: string): string {
 /**
  * Fails closed, read-only, before the worker is ever spawned — this
  * function never processes, removes, or otherwise touches any job it
- * finds; it only counts and reports. Two independent preconditions,
+ * finds; it only counts and reports. Three independent preconditions,
  * both required:
  *
  * 1. `redisUrl` resolves to a local host. This suite only makes sense
@@ -62,7 +62,11 @@ function withTestRedisDb(redisUrl: string): string {
  *    else is a cheap, decisive guard against accidentally pointing at
  *    a shared or remote instance. Never logs the hostname itself (kept
  *    out of the thrown message) — only that the check failed.
- * 2. The `system` queue in `TEST_REDIS_DB` has zero jobs in any state
+ * 2. No worker is connected to the `system` queue in `TEST_REDIS_DB`. A
+ *    worker left behind by an earlier run (for instance an orphan of a
+ *    killed `tsx` wrapper) would consume the job of the next test; this
+ *    fails at once, instead of after a 15 s timeout.
+ * 3. The `system` queue in `TEST_REDIS_DB` has zero jobs in any state
  *    the worker could pick up (`waiting`, `waiting-children`, `active`,
  *    `delayed`, `prioritized`). Since database 1 is a *convention*, not
  *    an enforced boundary (see the docstring above), this is the
@@ -90,6 +94,13 @@ async function assertReadyForIsolatedRun(redisUrl: string): Promise<void> {
       connection: checkConnection,
     });
     try {
+      const connectedWorkers = await checkQueue.getWorkers();
+      if (connectedWorkers.length > 0) {
+        throw new Error(
+          `Refusing to start the worker: ${connectedWorkers.length} worker(s) are already connected to the "system" queue in database ${TEST_REDIS_DB}. ` +
+            "A leftover worker process would consume this test's job — stop it before running this suite.",
+        );
+      }
       const counts = await checkQueue.getJobCounts(
         'waiting',
         'waiting-children',
@@ -155,8 +166,35 @@ function spawnWorker(redisUrl: string): WorkerProcess {
         REDIS_URL: redisUrl,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
+      // The `tsx` CLI starts the real worker as a child process. On POSIX
+      // the wrapper leads its own process group, so the whole tree can be
+      // signalled at once; on Windows `taskkill /T` walks the tree.
+      detached: process.platform !== 'win32',
     },
   );
+}
+
+/**
+ * Kills the `tsx` wrapper and the real worker process it spawned.
+ * Signalling only the wrapper leaves the worker orphaned, still
+ * connected to Redis and able to consume another test's job.
+ */
+function killWorkerTree(child: WorkerProcess): void {
+  if (child.pid === undefined) {
+    return;
+  }
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+      stdio: 'ignore',
+    });
+    return;
+  }
+  try {
+    process.kill(-child.pid, 'SIGKILL');
+  } catch {
+    // The group is already gone.
+    child.kill('SIGKILL');
+  }
 }
 
 /**
@@ -290,7 +328,7 @@ describe('system.ping end to end (real Redis, real worker process, real API prod
       const current = worker;
       worker = undefined;
       if (current.exitCode === null && current.signalCode === null) {
-        current.kill('SIGKILL');
+        killWorkerTree(current);
         await waitForExit(current, 5000).catch((error: unknown) => {
           // A genuinely leaked process is worth surfacing loudly, not
           // swallowing — but it must never mask the test's own
