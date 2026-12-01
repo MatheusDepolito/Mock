@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RuntimeConfigModule } from '../../src/common/runtime-config.module';
 import {
   AggregateNotFoundError,
@@ -523,6 +523,56 @@ describe('PropertyRepository (real mockp_test)', () => {
       expect(succeeded.version).toBe(created.version + 1);
       expect(succeeded.updatedAt.getTime()).toBeGreaterThanOrEqual(
         created.updatedAt.getTime(),
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('createProperty stamps createdAt/updatedAt with the database clock, even with the application clock one hour ahead', async () => {
+    const { app, propertyRepository, workspaceRepository, prisma } =
+      await bootstrap();
+    try {
+      const { workspaceId, agentUserId } = await createActiveAgentWorkspace(
+        prisma,
+        workspaceRepository,
+        'database-clock',
+      );
+
+      // Only `Date` is faked: timers stay real, so the database driver and
+      // the transaction timeout behave normally.
+      let created;
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 3_600_000 });
+      try {
+        created = await propertyRepository.createProperty(
+          validCommand({ workspaceId, responsibleAgentUserId: agentUserId }),
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+
+      const [clock] = await prisma.$queryRaw<
+        { db_now: Date }[]
+      >`SELECT now()::timestamptz(3) AS db_now`;
+      const databaseNow = requireDate(clock?.db_now ?? null, 'db_now');
+      // Far above the duration of this test and far below the one-hour skew.
+      const toleranceMs = 60_000;
+
+      expect(
+        Math.abs(created.createdAt.getTime() - databaseNow.getTime()),
+      ).toBeLessThan(toleranceMs);
+      expect(
+        Math.abs(created.updatedAt.getTime() - databaseNow.getTime()),
+      ).toBeLessThan(toleranceMs);
+
+      const updated = await propertyRepository.updatePropertyStatus({
+        workspaceId,
+        propertyId: created.id,
+        expectedVersion: created.version,
+        status: 'PUBLISHED',
+      });
+      expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(
+        created.createdAt.getTime(),
       );
     } finally {
       await app.close();
