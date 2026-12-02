@@ -3237,3 +3237,53 @@ e 9. Os valores foram aprovados pelo responsável pelo projeto em
 páginas do web usam `text-3xl sm:text-4xl`, e os títulos da página
 "Tokens" do Storybook usam `font-display`. Provas após o ajuste: 559 testes
 de `ui`, 98 do web e `web:e2e` com 11 de 11.
+
+## Entrega transversal — ambiente de desenvolvimento em Linux (WSL2)
+
+**Status**: `Completed`
+
+Esta entrega **não é uma fase**: não conta na regra de uma única fase
+`In Progress` e não muda o escopo, a numeração nem o status de nenhuma
+fase.
+
+**Subtarefas**:
+
+- **ENV.0 — Viabilidade**: `Completed`. Somente leitura sobre o repositório.
+  Ubuntu 24.04.5 em WSL2 acessível; edição pelo caminho `\\wsl.localhost`
+  visível no Linux, com finais de linha `\n`; registro de pacotes
+  alcançável. Faltavam Node, Yarn nativo, `gh` e a integração do Docker.
+  Duração não registrada.
+- **ENV.1 — Ferramentas no Ubuntu**: `Completed`. Node 24.18.0, Yarn 4.12.0,
+  Git 2.43.0, GitHub CLI e Docker 29.9.3 com Compose 5.7.1, conferidos no
+  início da ENV.2. Duração não registrada.
+- **ENV.2 — Clone e paridade**: `Completed`, com as provas abaixo.
+- **ENV.3 — Documentação**: `Completed`. Seção "Ambiente de desenvolvimento"
+  no README e este registro, validados pelo `yarn validate` do hook no
+  commit.
+
+**Provas da ENV.2** (locais, em 2026-12-02; projeto Docker `mockp-env2`):
+
+| Prova                               | Resultado                                                         | Duração |
+| ----------------------------------- | ----------------------------------------------------------------- | ------- |
+| Clone, `.env` e `yarn install`      | saída 0 e `yarn.lock` intacto; o hook não foi criado (ver abaixo) | 101 s   |
+| `yarn validate`                     | saída 0                                                           | 54 s    |
+| Compose, profile padrão             | PostgreSQL/PostGIS e Redis saudáveis                              | 6 s     |
+| `yarn validate:infra`               | saída 0, API e worker                                             | 28 s    |
+| Chromium do Playwright              | download concluído; bibliotecas de sistema instaladas com `sudo`  | 180 s   |
+| `yarn nx e2e web`                   | 11 de 11                                                          | 12 s    |
+| Profile `full`, `up --build --wait` | serviços saudáveis e `migrate` com saída 0                        | 168 s   |
+| Seed                                | saída 0, 2 papéis no catálogo (inclui o build da imagem)          | 101 s   |
+| `yarn nx e2e:api web`               | 1 de 1                                                            | 3 s     |
+| Smoke do `system.ping`              | publicado do host e processado pelo worker, mesmo `jobId`         | 7 s     |
+| `down -v` do `mockp-env2`           | saída 0; os volumes `mockp_v1_*` continuaram existindo            | 2 s     |
+| `gh auth status` e `gh pr list`     | autenticado; nenhum PR aberto                                     | 1 s     |
+
+**Hook de commit**: o `yarn install` não criava o `.husky/_`, porque o
+Yarn 4 não executa o script `prepare`. **Correção** (commit `8f2eec4`): a
+instalação passou para o `postinstall` da raiz, que não faz nada com
+`HUSKY=0`. Provas: clone novo com o hook criado (`core.hooksPath` em
+`.husky/_`) e `yarn.lock` intacto; com `HUSKY=0`, sem hook; cópia sem
+`.git`, instalação com saída 0; build das imagens do profile `full` com
+saída 0 (157 s); `yarn validate` com saída 0 (15 s, com cache do Nx). Uma
+instalação sem `devDependencies` precisa de `HUSKY=0`, como os Dockerfiles
+já fazem.

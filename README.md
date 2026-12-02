@@ -66,6 +66,19 @@ ela é a fonte de verdade do projeto.
 - Este README deve ser atualizado, na mesma alteração que o roadmap,
   sempre que a fase corrente mudar.
 
+## Ambiente de desenvolvimento
+
+- Ubuntu 24.04 no WSL2.
+- Node 24.18.0 e Yarn 4.12.0, este via Corepack (`corepack enable`).
+- Docker Desktop com a integração WSL ativada para a distribuição.
+- Repositório no sistema de arquivos do Linux (por exemplo, `~/dev/mockp`),
+  nunca em `/mnt/c`.
+- As bibliotecas de sistema do Chromium do Playwright exigem `sudo`. O
+  comando abaixo lista as que faltam, sem instalar nada:
+  `yarn workspace web playwright install-deps --dry-run chromium`.
+- No Windows, o Smart App Control pode bloquear binários nativos de uma
+  instalação nova.
+
 ## Validação local
 
 `yarn validate` é o comando oficial de validação antes de concluir
