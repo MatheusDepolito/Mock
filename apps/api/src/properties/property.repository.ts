@@ -207,9 +207,14 @@ export class PropertyRepository {
       return await this.prisma.$transaction(async (tx) => {
         // First statement of the transaction: locks the WorkspaceAgent
         // row so a concurrent revocation can't race past this check
-        // (ADR 008 §6.1).
-        const agentRows = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`
-          SELECT status FROM workspace_agents
+        // (ADR 008 §6.1). The same statement reads the database clock, which
+        // stamps the new Property: the CAS update below uses `now()` too, and
+        // mixing it with the application clock could make `updatedAt` precede
+        // `createdAt`.
+        const agentRows = await tx.$queryRaw<
+          { status: string; db_now: Date }[]
+        >(Prisma.sql`
+          SELECT status, now()::timestamptz(3) AS db_now FROM workspace_agents
           WHERE workspace_id = ${cmd.workspaceId}::uuid
             AND user_id = ${cmd.responsibleAgentUserId}::uuid
           FOR UPDATE
@@ -229,6 +234,9 @@ export class PropertyRepository {
             title: cmd.title,
             price: cmd.price,
             currency: cmd.currency,
+            // Explicit, so Prisma never fills them from the application clock.
+            createdAt: agentRow.db_now,
+            updatedAt: agentRow.db_now,
           },
           select: PROPERTY_SELECT,
         });

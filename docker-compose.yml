@@ -30,6 +30,156 @@ services:
       retries: 5
       start_period: 5s
 
+  # Profile `full`: the three applications in containers, next to the two
+  # services above. Every value below is a local, non-secret one, written
+  # here on purpose: the profile never reads `.env`. Containers reach each
+  # other by service name; published ports are bound to 127.0.0.1 only.
+
+  # One-shot: applies the migrations from the API image, before the API.
+  # It owns the build of that image, so that `api` can depend on it.
+  migrate:
+    profiles: ['full']
+    image: ${COMPOSE_PROJECT_NAME}-api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command:
+      - yarn
+      - workspace
+      - api
+      - prisma
+      - migrate
+      - deploy
+      - --config
+      - prisma.migrate.config.ts
+    environment:
+      DATABASE_URL: postgresql://mockp:mockp@postgres:5432/mockp
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: ['full']
+    image: ${COMPOSE_PROJECT_NAME}-api
+    # Built by `migrate`; never pulled from a registry.
+    pull_policy: never
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '3333'
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgresql://mockp:mockp@postgres:5432/mockp
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '127.0.0.1:3333:3333'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          fetch('http://127.0.0.1:3333/api/v1/health/ready', {
+            signal: AbortSignal.timeout(4000),
+          }).then(
+            (response) => process.exit(response.ok ? 0 : 1),
+            () => process.exit(1),
+          );
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # Healthy means: at least one worker is connected to the queue. It
+      # does not tell replicas apart.
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          const { Queue } = require('bullmq');
+          const { SYSTEM_QUEUE_NAME } = require('@mockp/queue');
+          // Hard deadline: a lost Redis connection is retried forever.
+          setTimeout(() => process.exit(1), 4000);
+          const queue = new Queue(SYSTEM_QUEUE_NAME, {
+            connection: { url: process.env.REDIS_URL },
+          });
+          queue.on('error', () => {});
+          queue.getWorkersCount().then(
+            (count) => process.exit(count > 0 ? 0 : 1),
+            () => process.exit(1),
+          );
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+  web:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      # Read by the browser, so it is the host address, never `api:3333`.
+      WEB_API_BASE_URL: http://localhost:3333
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          fetch('http://127.0.0.1:3000/', {
+            signal: AbortSignal.timeout(4000),
+          }).then(
+            (response) => process.exit(response.ok ? 0 : 1),
+            () => process.exit(1),
+          );
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+  # One-shot, run on demand and never part of `full`: the existing seed, from
+  # the `build` stage of the API Dockerfile (the runtime image carries neither
+  # the seed nor `tsx`). Needs the migrations already applied.
+  seed:
+    profiles: ['seed']
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: build
+    user: node
+    working_dir: /app/apps/api
+    command: ['/app/node_modules/.bin/tsx', 'prisma/seed.ts', 'DATABASE_URL']
+    environment:
+      DATABASE_URL: postgresql://mockp:mockp@postgres:5432/mockp
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   redis-data:

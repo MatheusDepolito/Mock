@@ -1,5 +1,5 @@
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, Type } from '@nestjs/common';
 import { Logger } from 'nestjs-pino';
 import type { DestinationStream } from 'pino';
 import type { ServerConfig } from '@mockp/config/server';
@@ -40,6 +40,12 @@ export interface CreateTestAppOptions {
    */
   includeTestingSupport?: boolean;
   /**
+   * Additional test-only modules mounted alongside AppModule, for support
+   * that needs real infrastructure (e.g. SystemPingTestingModule) and so
+   * must stay out of TestingModule.
+   */
+  extraImports?: Type[];
+  /**
    * Overrides Nest providers on the compiled module graph before
    * `.compile()` — e.g.
    * `builder.overrideProvider(PrismaService).useValue(fake)`. Test-only
@@ -73,6 +79,7 @@ export async function createTestApp(
         options.loggerStream ? { loggerStream: options.loggerStream } : {},
       ),
       ...(options.includeTestingSupport ? [TestingModule] : []),
+      ...(options.extraImports ?? []),
     ],
   });
 

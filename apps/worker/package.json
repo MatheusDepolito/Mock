@@ -44,6 +44,9 @@
       "test:integration:infra": {
         "executor": "nx:run-commands",
         "cache": false,
+        "dependsOn": [
+          "^build"
+        ],
         "options": {
           "command": "vitest run --config vitest.integration.infra.config.mts",
           "cwd": "apps/worker"

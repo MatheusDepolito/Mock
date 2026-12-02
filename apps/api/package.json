@@ -57,6 +57,7 @@
         "executor": "nx:run-commands",
         "cache": false,
         "dependsOn": [
+          "^build",
           "db:generate"
         ],
         "options": {
