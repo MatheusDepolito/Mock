@@ -11,7 +11,7 @@
     "libs/*"
   ],
   "scripts": {
-    "prepare": "husky",
+    "postinstall": "node -e \"if (process.env.HUSKY !== '0') import('husky').then(({ default: install }) => console.log(install()))\"",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
     "lint": "eslint .",

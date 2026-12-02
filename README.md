@@ -72,11 +72,13 @@ ela é a fonte de verdade do projeto.
 qualquer tarefa — roda `format:check`, o lint do workspace (incluindo
 arquivos de configuração na raiz) e, via `validate:nx`, os targets
 cacheáveis do Nx (`lint`, `typecheck`, `test`, `build` de todos os
-projetos e `api:test:integration`). Um hook `pre-commit` do Husky
-executa `yarn validate` automaticamente antes de cada commit local —
-isso é uma proteção de desenvolvimento, não substitui CI. Em ambientes
-sem Git (ex.: imagens Docker), desabilite a instalação/execução dos
-hooks com `HUSKY=0` (ex.: `HUSKY=0 yarn install`).
+projetos e `api:test:integration`). Um hook `pre-commit` do Husky,
+instalado pelo `yarn install` (script `postinstall`), executa
+`yarn validate` automaticamente antes de cada commit local — isso é uma
+proteção de desenvolvimento, não substitui CI. Em ambientes sem Git
+(ex.: imagens Docker) e em instalações sem `devDependencies`, desabilite
+a instalação/execução dos hooks com `HUSKY=0` (ex.:
+`HUSKY=0 yarn install`).
 
 Na CI, os checks `validate` e `validate-infra` rodam em pull requests e
 no push da `main`, e ambos são obrigatórios para o merge. O primeiro roda

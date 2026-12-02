@@ -217,11 +217,13 @@ Limites de escopo:
 - Não substitua `yarn validate` no hook por um subconjunto de comandos
   (ex.: só lint) — o hook deve continuar chamando exatamente
   `yarn validate`.
-- Em ambientes sem Git (ex.: imagens Docker, alguns pipelines de CI que
-  fazem checkout raso), `yarn install` pode falhar ao tentar configurar
-  o Husky via `prepare`. Nesses ambientes, defina a variável de
-  ambiente `HUSKY=0` antes de instalar dependências para desabilitar a
-  instalação/execução dos hooks (ex.: `HUSKY=0 yarn install`).
+- O hook é instalado pelo script `postinstall` da raiz (o Yarn 4 não
+  executa `prepare` no `yarn install`). Em ambientes sem Git (ex.:
+  imagens Docker, alguns pipelines de CI que fazem checkout raso) e em
+  instalações sem `devDependencies`, onde o pacote do Husky não existe,
+  defina a variável de ambiente `HUSKY=0` antes de instalar dependências
+  para desabilitar a instalação/execução dos hooks (ex.:
+  `HUSKY=0 yarn install`).
 
 ## 8. Fluxo por subtarefa
 
